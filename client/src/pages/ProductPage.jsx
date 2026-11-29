@@ -6,13 +6,16 @@ import Breadcrumb from "../components/Breadcrumb";
 import Gallery from "../components/Gallery";
 import ProductInfo from "../components/ProductInfo";
 import SimilarProducts from "../components/SimilarProducts";
-import { getProduct } from "../data/products";
 import WhyYoroma from "../components/WhyYoroma";
 import Reels from "../components/Reels";
 import Reviews from "../components/Reviews";
+import Faq from "../components/Faq";
+import Footer from "../components/Footer";
+import StickyBuy from "../components/StickyBuy";
+import BrandInfo from "../components/BrandInfo";
+import { getProduct } from "../data/products";
 import "./Landing.css";
 
-// Gallery ke slides: har slide mein 1 ya 2 box
 function makeSlides(product, shade) {
   const imgs = shade ? shade.images : product.images;
   const filter = (shade ? shade.filter : product.filter) || "none";
@@ -25,10 +28,11 @@ function makeSlides(product, shade) {
 
 function ProductView({ product }) {
   const [shadeId, setShadeId] = useState(product.shades?.[0]?.id);
+  const [sizeIndex, setSizeIndex] = useState(0);
   const shade = product.shades?.find((s) => s.id === shadeId);
 
   return (
-    <div className="lp-page">
+    <div className="lp-page lp-has-bar">
       <Announcement />
       <Header />
       <Breadcrumb
@@ -48,13 +52,19 @@ function ProductView({ product }) {
           product={product}
           shade={shade}
           onShadeChange={setShadeId}
+          sizeIndex={sizeIndex}
+          onSizeChange={setSizeIndex}
         />
       </main>
-      
+
       <SimilarProducts excludeId={product.id} />
-            <WhyYoroma />
-                  <Reels />
-                              <Reviews productName={product.name} />
+      <WhyYoroma />
+      <Reels />
+      <Reviews productName={product.name} />
+      <Faq product={product} />
+            <BrandInfo />
+      <Footer />
+            <StickyBuy product={product} sizeIndex={sizeIndex} shadeId={shadeId} />
     </div>
   );
 }
@@ -78,7 +88,6 @@ function ProductPage({ productId }) {
     );
   }
 
-  // key: product badalte hi saara state (size, qty, shade) reset
   return <ProductView key={product.id} product={product} />;
 }
 export default ProductPage;

@@ -1,0 +1,71 @@
+
+.lp-has-bar {
+  padding-bottom: 88px;
+}
+
+.stk-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--white);
+  border-top: 1px solid var(--card);
+  box-shadow: 0 -8px 24px rgba(44, 33, 30, 0.08);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.stk-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px var(--lp-side, 20px);
+}
+.stk-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.stk-label {
+  font-size: 12px;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.stk-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.stk-price {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+.stk-mrp {
+  font-size: 12px;
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+.stk-btn {
+  flex: 1;
+  height: 50px;
+}
+
+@media (min-width: 768px) {
+  .stk-inner {
+    justify-content: space-between;
+  }
+  .stk-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .stk-price {
+    font-size: 24px;
+  }
+  .stk-btn {
+    flex: none;
+    width: 320px;
+  }
+}

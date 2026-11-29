@@ -151,6 +151,30 @@ export const products = [
     swatches: ["#B3261E"],
     cardNote: "1 jar · 10 g",
   },
+    {
+    id: "duo-red-maroon",
+    name: "Red + Maroon Duo",
+    category: "Combo",
+    tag: "Festive pick",
+    badge: "Festive Pick",
+    rating: 4.9,
+    reviews: 37,
+    price: 539,
+    mrp: 998,
+    subtitle: "1 Red + 1 Maroon · 10 g each",
+    images: photos,
+    filter: "none",
+    pack: [RED, MAROON],
+    includes: [
+      { name: "Red Sindoor", note: "Traditional Red · 10 g", hex: RED.hex },
+      { name: "Maroon Sindoor", note: "Deep Maroon · 10 g", hex: MAROON.hex },
+    ],
+    highlights: sindoorHighlights,
+    stock: "In Stock",
+    deliveryNote: "Fast delivery in 2-4 days",
+    swatches: [RED.hex, MAROON.hex],
+    cardNote: "1 Red + 1 Maroon · 10 g each",
+  },
 ];
 
 export const getProduct = (id) => products.find((p) => p.id === id);

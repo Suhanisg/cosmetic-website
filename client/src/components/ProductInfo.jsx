@@ -8,10 +8,22 @@ import {
   Plus,
   Tag,
   Truck,
+  ShoppingCart,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { saveCheckout } from "../utils/checkout";
+import { useCart } from "../context/CartContext";
 
-function ProductInfo({ product, shade, onShadeChange }) {
-  const [sizeIndex, setSizeIndex] = useState(0);
+function ProductInfo({
+  product,
+  shade,
+  onShadeChange,
+  sizeIndex,
+  onSizeChange,
+}) {
+    const navigate = useNavigate();
+      const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
   const [wished, setWished] = useState(false);
   const [qty, setQty] = useState(1);
   const [pin, setPin] = useState("");
@@ -22,6 +34,26 @@ function ProductInfo({ product, shade, onShadeChange }) {
     : { price: product.price, mrp: product.mrp };
   const off = Math.round(((sel.mrp - sel.price) / sel.mrp) * 100);
   const save = sel.mrp - sel.price;
+
+    const buyNow = () => {
+    saveCheckout({
+      productId: product.id,
+      sizeIndex,
+      shadeId: shade ? shade.id : null,
+      qty,
+    });
+    navigate("/checkout");
+  };
+    const addToCart = () => {
+    addItem({
+      productId: product.id,
+      sizeIndex,
+      shadeId: shade ? shade.id : null,
+      qty,
+    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+  };
 
   const checkPin = () => {
     setPinMsg(
@@ -90,7 +122,6 @@ function ProductInfo({ product, shade, onShadeChange }) {
         ))}
       </ul>
 
-      {/* Pack ke andar kya hai (sirf combos mein) */}
       {product.includes && (
         <>
           <p className="pinfo-label">What's in this pack</p>
@@ -110,7 +141,6 @@ function ProductInfo({ product, shade, onShadeChange }) {
         </>
       )}
 
-      {/* Shades (sirf jahan shades hain) */}
       {product.shades && (
         <>
           <p className="pinfo-label">
@@ -139,7 +169,6 @@ function ProductInfo({ product, shade, onShadeChange }) {
         </>
       )}
 
-      {/* Sizes (sirf jahan sizes hain) */}
       {product.sizes && (
         <>
           <p className="pinfo-label">Size</p>
@@ -152,7 +181,7 @@ function ProductInfo({ product, shade, onShadeChange }) {
                 className={`pinfo-size ${
                   sizeIndex === i ? "pinfo-size--selected" : ""
                 }`}
-                onClick={() => setSizeIndex(i)}
+                onClick={() => onSizeChange(i)}
               >
                 <span className="pinfo-size-dot" />
                 <span className="pinfo-size-label">{s.label}</span>
@@ -182,11 +211,16 @@ function ProductInfo({ product, shade, onShadeChange }) {
         </span>
       </div>
 
-      <div className="pinfo-ctas">
-        <button className="yo-btn yo-btn--primary">Buy now</button>
-        <button className="yo-btn yo-btn--gold">Add to cart</button>
+          <div className="pinfo-ctas">
+              <button className="yo-btn yo-btn--primary" onClick={buyNow}>
+          <Tag size={18} />
+          Buy now
+        </button>
+                <button className="yo-btn yo-btn--gold" onClick={addToCart}>
+          {added ? <Check size={18} /> : <ShoppingCart size={18} />}
+          {added ? "Added" : "Add to cart"}
+        </button>
       </div>
-
       <div className="pinfo-delivery">
         <Truck size={18} />
         <span className="pinfo-delivery-title">Delivery</span>

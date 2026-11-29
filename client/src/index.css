@@ -81,3 +81,13 @@ button {
   color: var(--maroon);
   border: 1.5px solid var(--maroon);
 }
+
+.yo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.yo-btn svg {
+  flex-shrink: 0;
+}
