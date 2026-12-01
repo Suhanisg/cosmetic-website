@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Check, Heart } from "lucide-react";
 import { products, cardImages, cardPrice } from "../data/products";
 import { useCart } from "../context/CartContext";
+import { useToast } from "../context/ToastContext";
+
+import { useWishlist } from "../context/WishlistContext";
 import "./SimilarProducts.css";
 
 function SimilarProducts({
@@ -12,6 +15,8 @@ function SimilarProducts({
 }) {
   const navigate = useNavigate();
     const { addItem } = useCart();
+      const { has, toggle } = useWishlist();
+        const { showToast } = useToast();
   const rowRef = useRef(null);
   const [edge, setEdge] = useState({ overflow: false, start: true, end: true });
   const [added, setAdded] = useState(null);
@@ -58,6 +63,7 @@ function SimilarProducts({
       shadeId: p.shades ? p.shades[0].id : null,
       qty: 1,
     });
+        showToast(`${p.name} added to bag`, { label: "View bag", to: "/cart" });
     setAdded(p.id);
     setTimeout(() => setAdded(null), 1200);
   };
@@ -109,6 +115,22 @@ function SimilarProducts({
               onKeyDown={(e) => e.key === "Enter" && open()}
             >
               <span className="cmb-tag">{p.tag}</span>
+                            <button
+                className={`cmb-heart ${has(p.id) ? "cmb-heart--on" : ""}`}
+                aria-label={has(p.id) ? "Remove from wishlist" : "Add to wishlist"}
+                               onClick={(e) => {
+                  e.stopPropagation();
+                  if (!has(p.id)) {
+                    showToast("Added to wishlist", {
+                      label: "View wishlist",
+                      to: "/wishlist",
+                    });
+                  }
+                  toggle(p.id);
+                }}
+              >
+                <Heart size={17} fill={has(p.id) ? "currentColor" : "none"} />
+              </button>
 
               <div className={`cmb-img cmb-img--${imgs.length}`}>
                 {imgs.map((im, i) => (

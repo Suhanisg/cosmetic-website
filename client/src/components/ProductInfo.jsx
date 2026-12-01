@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useWishlist } from "../context/WishlistContext";
+import { useToast } from "../context/ToastContext";
 import {
   Heart,
   Star,
@@ -8,11 +11,10 @@ import {
   Plus,
   Tag,
   Truck,
-  ShoppingCart,
+  ShoppingBag,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { saveCheckout } from "../utils/checkout";
 import { useCart } from "../context/CartContext";
+import { saveCheckout } from "../utils/checkout";
 
 function ProductInfo({
   product,
@@ -21,10 +23,12 @@ function ProductInfo({
   sizeIndex,
   onSizeChange,
 }) {
-    const navigate = useNavigate();
-      const { addItem } = useCart();
+  const navigate = useNavigate();
+  const { addItem } = useCart();
+  const { showToast } = useToast();
   const [added, setAdded] = useState(false);
-  const [wished, setWished] = useState(false);
+  const { has, toggle } = useWishlist();
+  const wished = has(product.id);
   const [qty, setQty] = useState(1);
   const [pin, setPin] = useState("");
   const [pinMsg, setPinMsg] = useState("");
@@ -35,7 +39,7 @@ function ProductInfo({
   const off = Math.round(((sel.mrp - sel.price) / sel.mrp) * 100);
   const save = sel.mrp - sel.price;
 
-    const buyNow = () => {
+  const buyNow = () => {
     saveCheckout({
       productId: product.id,
       sizeIndex,
@@ -44,13 +48,15 @@ function ProductInfo({
     });
     navigate("/checkout");
   };
-    const addToCart = () => {
+
+  const addToCart = () => {
     addItem({
       productId: product.id,
       sizeIndex,
       shadeId: shade ? shade.id : null,
       qty,
     });
+        showToast("Added to bag", { label: "View bag", to: "/cart" });
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
   };
@@ -59,7 +65,7 @@ function ProductInfo({
     setPinMsg(
       /^\d{6}$/.test(pin)
         ? "✓ Delivery available at this pincode"
-        : "Please enter a valid 6-digit pincode"
+        : "Please enter a valid 6-digit pincode",
     );
   };
 
@@ -82,7 +88,15 @@ function ProductInfo({
         <div className="pinfo-top-actions">
           <button
             className={`pinfo-round ${wished ? "pinfo-round--on" : ""}`}
-            onClick={() => setWished(!wished)}
+                      onClick={() => {
+              if (!wished) {
+                showToast("Added to wishlist", {
+                  label: "View wishlist",
+                  to: "/wishlist",
+                });
+              }
+              toggle(product.id);
+            }}
             aria-label="Add to wishlist"
           >
             <Heart size={20} fill={wished ? "currentColor" : "none"} />
@@ -102,25 +116,6 @@ function ProductInfo({
         </span>
       </div>
       <p className="pinfo-tax">Inclusive of all taxes</p>
-
-      {product.offer && (
-        <div className="pinfo-offer">
-          <Tag size={16} />
-          <p>
-            <strong>Special offer:</strong> {product.offer.text}. Use code{" "}
-            <strong className="pinfo-code">{product.offer.code}</strong>
-          </p>
-        </div>
-      )}
-
-      <ul className="pinfo-list">
-        {product.highlights.map((h) => (
-          <li key={h}>
-            <Check size={16} />
-            <span>{h}</span>
-          </li>
-        ))}
-      </ul>
 
       {product.includes && (
         <>
@@ -211,16 +206,36 @@ function ProductInfo({
         </span>
       </div>
 
-          <div className="pinfo-ctas">
-              <button className="yo-btn yo-btn--primary" onClick={buyNow}>
+      <div className="pinfo-ctas">
+        <button className="yo-btn yo-btn--primary" onClick={buyNow}>
           <Tag size={18} />
           Buy now
         </button>
-                <button className="yo-btn yo-btn--gold" onClick={addToCart}>
-          {added ? <Check size={18} /> : <ShoppingCart size={18} />}
-          {added ? "Added" : "Add to cart"}
+        <button className="yo-btn yo-btn--gold" onClick={addToCart}>
+          {added ? <Check size={18} /> : <ShoppingBag size={18} />}
+          {added ? "Added" : "Add to bag"}
         </button>
       </div>
+
+      {product.offer && (
+        <div className="pinfo-offer">
+          <Tag size={16} />
+          <p>
+            <strong>Special offer:</strong> {product.offer.text}. Use code{" "}
+            <strong className="pinfo-code">{product.offer.code}</strong>
+          </p>
+        </div>
+      )}
+
+      <ul className="pinfo-list">
+        {product.highlights.map((h) => (
+          <li key={h}>
+            <Check size={16} />
+            <span>{h}</span>
+          </li>
+        ))}
+      </ul>
+
       <div className="pinfo-delivery">
         <Truck size={18} />
         <span className="pinfo-delivery-title">Delivery</span>

@@ -71,7 +71,7 @@ function FaqPage() {
         <p className="faq-foot">{faqs.footnote}</p>
       </section>
 
-      <section id="ask" className="fpg-ask">
+      {/* <section id="ask" className="fpg-ask">
         <div className="fpg-ask-inner">
           <div className="fpg-ask-copy">
             <p className="faq-eyebrow">STILL HAVE A DOUBT?</p>
@@ -86,7 +86,7 @@ function FaqPage() {
           </div>
           <AskChat />
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }

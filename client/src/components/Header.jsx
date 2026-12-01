@@ -4,9 +4,11 @@ import { Heart, ShoppingBag, Search } from "lucide-react";
 import logo from "../assets/logo.PNG";
 import { site } from "../data/site";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 function Header() {
     const { count: cartCount } = useCart();
+      const { count: wishCount } = useWishlist();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [active, setActive] = useState("");
@@ -74,8 +76,13 @@ function Header() {
         </div>
 
         <div className="hdr-actions">
-          <button className="hdr-icon-btn" aria-label="Wishlist">
+                  <button
+            className="hdr-icon-btn hdr-cart"
+            aria-label="Wishlist"
+            onClick={() => navigate("/wishlist")}
+          >
             <Heart size={22} />
+            {wishCount > 0 && <span className="hdr-badge">{wishCount}</span>}
           </button>
                     <button
             className="hdr-icon-btn hdr-cart"

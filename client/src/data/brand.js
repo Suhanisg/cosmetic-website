@@ -18,4 +18,5 @@ export const brand = {
   ],
   phone: "+91 00000 00000",
   email: "theyoroma@gmail.com",
+    whatsapp: "9528633710",
 };

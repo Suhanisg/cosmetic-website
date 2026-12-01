@@ -1,0 +1,303 @@
+.wab-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+.wab-root--always,
+.wab-root--mobile {
+  bottom: 88px;
+}
+
+.wab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #7c2a3a, var(--maroon));
+  border: 1.5px solid var(--gold);
+  color: var(--bg);
+  box-shadow: 0 10px 22px rgba(110, 35, 49, 0.3),
+    0 2px 6px rgba(44, 33, 30, 0.16);
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wab:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 16px 30px rgba(110, 35, 49, 0.34),
+    0 4px 10px rgba(44, 33, 30, 0.18);
+}
+.wab:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.wab--open {
+  transform: scale(0.96);
+}
+
+.wab-chip {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.wab-icon {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+}
+.wab-spark {
+  fill: var(--gold-light);
+}
+.wab-text {
+  display: none;
+}
+
+.wab-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--bg);
+}
+.wab-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  opacity: 0;
+  animation: wab-ping 2.6s ease-out infinite;
+}
+@keyframes wab-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.wab-card {
+  width: min(320px, calc(100vw - 40px));
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 22px 48px rgba(44, 33, 30, 0.22),
+    0 4px 12px rgba(44, 33, 30, 0.1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.96);
+  transform-origin: 100% 100%;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+}
+.wab-card--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.wab-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 12px 16px;
+  background: var(--section-bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.wab-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #7c2a3a, var(--maroon));
+  color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wab-avatar .wab-icon {
+  width: 24px;
+  height: 24px;
+}
+.wab-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wab-head-text strong {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--maroon);
+}
+.wab-head-text span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.wab-head-text i {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.wab-close {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+.wab-close:hover {
+  background: var(--blush);
+  color: var(--maroon);
+}
+
+.wab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.wab-bubble {
+  padding: 12px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--white);
+  border: 1px solid var(--card);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.wab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wab-chip-link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid color-mix(in srgb, var(--gold-dark) 50%, transparent);
+  color: var(--maroon);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+.wab-chip-link:hover {
+  background: var(--blush);
+  border-color: var(--gold);
+}
+.wab-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(180deg, #7c2a3a, var(--maroon));
+  color: var(--white);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: filter 0.2s, transform 0.2s;
+}
+.wab-cta:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.wab-chip-link:focus-visible,
+.wab-cta:focus-visible,
+.wab-close:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wab-dot::after {
+    animation: none;
+  }
+  .wab,
+  .wab-card {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .wab-root {
+    right: 24px;
+    bottom: 24px;
+  }
+  .wab-root--always {
+    bottom: 88px;
+  }
+  .wab {
+    width: auto;
+    gap: 10px;
+    padding: 0 20px 0 7px;
+    background: rgba(251, 246, 240, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-color: color-mix(in srgb, var(--gold) 75%, transparent);
+    color: var(--maroon);
+  }
+  .wab .wab-chip {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    background: linear-gradient(160deg, #7c2a3a, var(--maroon));
+    color: var(--bg);
+  }
+  .wab .wab-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .wab-text {
+    display: inline;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wab-root--mobile {
+    bottom: 24px;
+  }
+}

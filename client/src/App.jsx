@@ -1,11 +1,14 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, matchPath } from "react-router-dom";
 import Landing from "./pages/Landing";
 import ProductPage from "./pages/ProductPage";
 import CartPage from "./pages/CartPage";
+import WishlistPage from "./pages/WishlistPage";
 import FaqPage from "./pages/FaqPage";
 import Checkout from "./pages/Checkout";
 import ThankYou from "./pages/ThankYou";
+import WhatsAppButton from "./components/WhatsAppButton";
+import { getProduct } from "./data/products";
 
 function ScrollToTop() {
   const { pathname, state } = useLocation();
@@ -25,6 +28,24 @@ function ScrollToTop() {
   return null;
 }
 
+function ChatButton() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith("/checkout")) return null;
+
+  const match = matchPath("/product/:productId", pathname);
+  const id =
+    pathname === "/" ? "premium-sindoor" : match ? match.params.productId : null;
+  const product = id ? getProduct(id) : null;
+  const lift = product ? "always" : pathname === "/cart" ? "mobile" : "none";
+
+  return (
+    <WhatsAppButton
+      productName={product ? product.name : undefined}
+      lift={lift}
+    />
+  );
+}
+
 function App() {
   return (
     <>
@@ -33,10 +54,12 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/product/:productId" element={<ProductPage />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/thank-you" element={<ThankYou />} />
       </Routes>
+      <ChatButton />
     </>
   );
 }
