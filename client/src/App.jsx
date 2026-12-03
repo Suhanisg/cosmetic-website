@@ -5,6 +5,7 @@ import ProductPage from "./pages/ProductPage";
 import CartPage from "./pages/CartPage";
 import WishlistPage from "./pages/WishlistPage";
 import FaqPage from "./pages/FaqPage";
+import AdminFaqs from "./pages/AdminFaqs";
 import Checkout from "./pages/Checkout";
 import ThankYou from "./pages/ThankYou";
 import WhatsAppButton from "./components/WhatsAppButton";
@@ -30,7 +31,9 @@ function ScrollToTop() {
 
 function ChatButton() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/checkout")) return null;
+  if (pathname.startsWith("/checkout") || pathname.startsWith("/admin")) {
+    return null;
+  }
 
   const match = matchPath("/product/:productId", pathname);
   const id =
@@ -56,6 +59,7 @@ function App() {
         <Route path="/cart" element={<CartPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/faq" element={<FaqPage />} />
+        <Route path="/admin/faqs" element={<AdminFaqs />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/thank-you" element={<ThankYou />} />
       </Routes>

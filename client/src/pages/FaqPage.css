@@ -144,3 +144,85 @@
     justify-self: end;
   }
 }
+
+/* =====================================================================
+   MOBILE SIZE FIX (sirf phones: max 767px). Ye block file ke END me hi
+   rakhna taaki upar ke rules ko override kar sake. Desktop same rahega.
+   ===================================================================== */
+@media (max-width: 767px) {
+  /* Hero + search */
+  .fpg-hero {
+    padding: 22px var(--lp-side, 14px) 20px;
+  }
+  .fpg-title {
+    margin-top: 4px;
+    font-size: 24px;
+  }
+  .fpg-search {
+    height: 42px;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 0 14px;
+  }
+  .fpg-search svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .fpg-search input {
+    font-size: 13px;
+  }
+
+  /* Chips + list */
+  .fpg-body {
+    padding: 18px 14px 30px;
+  }
+  .fpg-chips {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .fpg-chip {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+  .fpg-empty {
+    gap: 8px;
+    padding: 28px 0;
+    font-size: 13px;
+  }
+  .fpg-empty svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* Ask a question section */
+  .fpg-ask {
+    padding: 28px var(--lp-side, 14px) 34px;
+  }
+  .fpg-ask-inner {
+    gap: 18px;
+  }
+  .fpg-ask-title {
+    margin-top: 4px;
+    font-size: 24px;
+  }
+  .fpg-ask-text {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+}
+
+/* Bahut chhote phones (360px se kam) */
+@media (max-width: 360px) {
+  .fpg-title {
+    font-size: 22px;
+  }
+  .fpg-ask-title {
+    font-size: 22px;
+  }
+  .fpg-chip {
+    padding: 0 11px;
+  }
+}

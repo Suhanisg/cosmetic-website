@@ -147,3 +147,80 @@
     align-self: start;
   }
 }
+
+/* =====================================================================
+   MOBILE SIZE FIX (sirf phones: max 767px). Ye block file ke END me hi
+   rakhna taaki upar ke rules ko override kar sake. Desktop same rahega.
+   ===================================================================== */
+@media (max-width: 767px) {
+  .faq-section {
+    padding: 10px 14px;
+  }
+  .faq-inner {
+    padding: 18px 14px 18px;
+    border-radius: 18px;
+    gap: 4px;
+  }
+  .faq-head {
+    margin-bottom: 6px;
+  }
+  .faq-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+  .faq-title {
+    margin-top: 3px;
+    font-size: 22px;
+  }
+  .faq-intro {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Questions list */
+  .faq-q {
+    gap: 12px;
+    padding: 13px 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .faq-q svg {
+    width: 18px;
+    height: 18px;
+  }
+  .faq-a p {
+    padding: 0 24px 13px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .faq-foot {
+    margin-top: 10px;
+    font-size: 11px;
+  }
+
+  /* More questions button */
+  .faq-more {
+    height: 40px;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+  }
+  .faq-more svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Bahut chhote phones (360px se kam) */
+@media (max-width: 360px) {
+  .faq-title {
+    font-size: 20px;
+  }
+  .faq-q {
+    font-size: 13.5px;
+  }
+}

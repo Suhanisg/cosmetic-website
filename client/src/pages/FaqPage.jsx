@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, MessageCircleQuestion } from "lucide-react";
 import Announcement from "../components/Announcement";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
 import FaqList from "../components/FaqList";
-import AskChat from "../components/AskChat";
+import AskQuestion from "../components/AskQuestion";
 import { faqs } from "../data/faqs";
+import { fetchApprovedFaqs } from "../api/faqApi";
 import "./Landing.css";
 import "../components/Faq.css";
 import "./FaqPage.css";
@@ -13,19 +14,46 @@ import "./FaqPage.css";
 function FaqPage() {
   const [group, setGroup] = useState("all");
   const [query, setQuery] = useState("");
+  const [community, setCommunity] = useState([]);
   const q = query.trim().toLowerCase();
+
+  useEffect(() => {
+    let alive = true;
+    fetchApprovedFaqs()
+      .then((rows) => {
+        if (!alive) return;
+        setCommunity(
+          rows.map((r) => ({
+            id: `c-${r.id}`,
+            q: r.question,
+            a: r.answer,
+            group: "community",
+          }))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const all = useMemo(() => [...faqs.items, ...community], [community]);
 
   const items = useMemo(
     () =>
-      faqs.items.filter(
+      all.filter(
         (f) =>
           (group === "all" || f.group === group) &&
           (!q || `${f.q} ${f.a}`.toLowerCase().includes(q))
       ),
-    [group, q]
+    [all, group, q]
   );
 
-  const chips = [{ id: "all", label: "All" }, ...faqs.groups];
+  const chips = [
+    { id: "all", label: "All" },
+    ...faqs.groups,
+    ...(community.length ? [{ id: "community", label: "Customer questions" }] : []),
+  ];
 
   return (
     <div className="lp-page">
@@ -71,22 +99,7 @@ function FaqPage() {
         <p className="faq-foot">{faqs.footnote}</p>
       </section>
 
-      {/* <section id="ask" className="fpg-ask">
-        <div className="fpg-ask-inner">
-          <div className="fpg-ask-copy">
-            <p className="faq-eyebrow">STILL HAVE A DOUBT?</p>
-            <h2 className="fpg-ask-title">
-              Write to us,
-              <em>we will reply.</em>
-            </h2>
-            <p className="fpg-ask-text">
-              Ask anything about our products, your order or delivery. Our team
-              reads every message and replies personally on WhatsApp.
-            </p>
-          </div>
-          <AskChat />
-        </div>
-      </section> */}
+      <AskQuestion />
     </div>
   );
 }

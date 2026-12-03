@@ -1,18 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Heart, ShoppingBag, Search } from "lucide-react";
+import { Heart, ShoppingBag, Menu, X } from "lucide-react";
 import logo from "../assets/logo.PNG";
 import { site } from "../data/site";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
 function Header() {
-    const { count: cartCount } = useCart();
-      const { count: wishCount } = useWishlist();
+  const { count: cartCount } = useCart();
+  const { count: wishCount } = useWishlist();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 110);
@@ -20,6 +22,37 @@ function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // page badalne par menu band
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // menu khula ho: bahar click / Esc / bade screen par jaane par band
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onMq = (e) => e.matches && setMenuOpen(false);
+
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    document.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+      document.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const ids = site.navLinks.map((l) => l.target);
@@ -55,6 +88,7 @@ function Header() {
 
   const goTo = (e, id) => {
     e.preventDefault();
+    setMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -65,18 +99,47 @@ function Header() {
 
   return (
     <header className="hdr-wrap">
-      <div className="hdr-main">
+      {/* mobile: hamburger | logo (center) | icons
+          desktop: logo | nav links | icons */}
+      <div
+        ref={headerRef}
+        className={`hdr-main ${scrolled ? "hdr-main--stuck" : ""}`}
+      >
+        <button
+          className="hdr-burger"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="site-nav"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          {menuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+
         <Link to="/" className="hdr-logo" aria-label="YOROMA home">
           <img src={logo} alt="YOROMA" />
         </Link>
 
-        <div className="hdr-search">
-          <Search size={18} />
-          <input type="text" placeholder={site.searchPlaceholder} />
-        </div>
+        <nav
+          id="site-nav"
+          className={`hdr-nav ${menuOpen ? "hdr-nav--open" : ""}`}
+          aria-label="Main"
+        >
+          {site.navLinks.map((l) => (
+            <a
+              key={l.label}
+              href={`/#${l.target}`}
+              className={`hdr-nav-link ${
+                active === l.target ? "hdr-nav-link--active" : ""
+              }`}
+              onClick={(e) => goTo(e, l.target)}
+            >
+              {l.label}
+            </a>
+          ))}
+        </nav>
 
         <div className="hdr-actions">
-                  <button
+          <button
             className="hdr-icon-btn hdr-cart"
             aria-label="Wishlist"
             onClick={() => navigate("/wishlist")}
@@ -84,7 +147,7 @@ function Header() {
             <Heart size={22} />
             {wishCount > 0 && <span className="hdr-badge">{wishCount}</span>}
           </button>
-                    <button
+          <button
             className="hdr-icon-btn hdr-cart"
             aria-label="Cart"
             onClick={() => navigate("/cart")}
@@ -94,21 +157,6 @@ function Header() {
           </button>
         </div>
       </div>
-
-      <nav className={`hdr-nav ${scrolled ? "hdr-nav--stuck" : ""}`}>
-        {site.navLinks.map((l) => (
-          <a
-            key={l.label}
-            href={`/#${l.target}`}
-            className={`hdr-nav-link ${
-              active === l.target ? "hdr-nav-link--active" : ""
-            }`}
-            onClick={(e) => goTo(e, l.target)}
-          >
-            {l.label}
-          </a>
-        ))}
-      </nav>
     </header>
   );
 }

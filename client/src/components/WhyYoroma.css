@@ -176,3 +176,92 @@
     font-size: 13px;
   }
 }
+
+/* =====================================================================
+   MOBILE SIZE FIX (sirf phones: max 767px). Ye block file ke END me hi
+   rakhna taaki upar ke rules ko override kar sake. Desktop same rahega.
+   ===================================================================== */
+@media (max-width: 767px) {
+  .why-section {
+    padding: 22px 14px 24px;
+  }
+  .why-section::before {
+    top: -20px;
+    left: -52px;
+    width: 120px;
+    height: 120px;
+  }
+  .why-section::after {
+    top: 0;
+    left: -24px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .why-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+  }
+  .why-title {
+    margin-top: 4px;
+    font-size: 21px;
+  }
+
+  /* Cards grid: barabar 2 columns, andar se kat na jayein */
+  .why-grid {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .why-grid > * {
+    min-width: 0;
+  }
+  .why-card {
+    gap: 3px;
+    padding: 16px 8px 13px;
+    border-radius: 56px 56px 16px 16px;
+  }
+  .why-card:nth-child(even) {
+    margin-top: 12px;
+  }
+  .why-icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 3px;
+  }
+  .why-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .why-card-title {
+    font-size: 14.5px;
+    line-height: 1.25;
+  }
+  .why-card-text {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .why-pill {
+    gap: 5px;
+    margin-top: 16px;
+    padding: 6px 14px;
+    font-size: 11px;
+  }
+  .why-pill svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* Bahut chhote phones (360px se kam) */
+@media (max-width: 360px) {
+  .why-title {
+    font-size: 19px;
+  }
+  .why-card-title {
+    font-size: 13.5px;
+  }
+  .why-card-text {
+    font-size: 10.5px;
+  }
+}

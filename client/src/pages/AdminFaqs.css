@@ -1,0 +1,322 @@
+.adm-page {
+  min-height: 100vh;
+  padding: 20px 16px 60px;
+  background: var(--bg);
+  color: var(--text);
+}
+.adm-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.adm-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.adm-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+.adm-title {
+  font-size: 28px;
+  color: var(--maroon);
+}
+.adm-sub {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.adm-top-actions {
+  display: flex;
+  gap: 8px;
+}
+.adm-ghost {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--card);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.adm-ghost:hover {
+  background: var(--blush);
+}
+.adm-demo {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 16%, var(--white));
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.adm-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.adm-tabs::-webkit-scrollbar {
+  display: none;
+}
+.adm-tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--card);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.adm-tab--on {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: var(--white);
+}
+.adm-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.adm-badge--alert {
+  background: var(--gold);
+  color: var(--maroon);
+}
+.adm-tab--on .adm-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--white);
+}
+.adm-tab--on .adm-badge--alert {
+  background: var(--gold-light);
+  color: var(--maroon);
+}
+
+.adm-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+.adm-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--maroon);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.adm-contact:hover {
+  text-decoration: underline;
+}
+.adm-q {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.adm-a {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.adm-text,
+.adm-input,
+.adm-gate-card input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--card);
+  border-radius: 12px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+}
+.adm-text {
+  resize: vertical;
+  line-height: 1.5;
+}
+.adm-input {
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.adm-text:focus,
+.adm-input:focus,
+.adm-gate-card input:focus {
+  border-color: var(--maroon);
+  background: var(--white);
+}
+
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-primary,
+.adm-outline,
+.adm-icon {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition: filter 0.2s, background 0.2s;
+}
+.adm-primary {
+  padding: 0 18px;
+  border: 1.5px solid var(--gold);
+  background: var(--maroon);
+  color: var(--white);
+}
+.adm-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.adm-outline {
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--gold-dark) 55%, transparent);
+  background: var(--white);
+  color: var(--maroon);
+}
+.adm-outline:hover:not(:disabled) {
+  background: var(--blush);
+}
+.adm-icon {
+  width: 42px;
+  border: 1px solid var(--card);
+  background: var(--white);
+  color: var(--text-soft);
+}
+.adm-icon:hover:not(:disabled) {
+  background: var(--blush);
+  color: var(--maroon);
+}
+.adm-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.adm-error {
+  font-size: 12.5px;
+  color: var(--maroon);
+}
+.adm-error-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--blush);
+  font-size: 13px;
+  color: var(--maroon);
+}
+.adm-error-box button {
+  border: none;
+  background: none;
+  color: var(--maroon);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.adm-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-soft);
+}
+.adm-empty {
+  padding: 50px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.adm-empty svg {
+  color: var(--gold);
+}
+
+.adm-gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.adm-gate-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 26px 22px;
+  border-radius: 22px;
+  background: var(--white);
+  border: 1px solid var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-gate-card .adm-primary {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .adm-page {
+    padding-top: 36px;
+  }
+  .adm-title {
+    font-size: 34px;
+  }
+  .adm-card {
+    padding: 20px 22px;
+  }
+}

@@ -576,3 +576,303 @@
   padding-top: 14px;
   border-top: 1px solid var(--card);
 }
+
+/* =====================================================================
+   MOBILE SIZE FIX (sirf phones: max 767px). Ye block file ke END me hi
+   rakhna taaki upar ke rules ko override kar sake. Desktop same rahega.
+   ===================================================================== */
+@media (max-width: 767px) {
+  .co-page {
+    padding-bottom: 92px;
+  }
+
+  /* Top bar */
+  .co-top {
+    padding: 8px 14px 10px;
+  }
+  .co-top-inner {
+    gap: 8px;
+  }
+  .co-back {
+    width: 34px;
+    height: 34px;
+  }
+  .co-title {
+    font-size: 20px;
+  }
+  .co-secure {
+    min-width: 54px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .co-secure svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Steps */
+  .co-steps {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .co-step {
+    font-size: 10.5px;
+  }
+  .co-step i {
+    height: 3px;
+    margin-bottom: 5px;
+  }
+
+  /* Layout */
+  .co-body {
+    padding: 12px 14px 0;
+    gap: 12px;
+  }
+  .co-main,
+  .co-side {
+    gap: 12px;
+  }
+
+  /* Cards */
+  .co-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .co-card-title {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .co-h2 {
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+
+  /* Product row */
+  .co-items {
+    gap: 12px;
+  }
+  .co-product {
+    gap: 11px;
+  }
+  .co-product + .co-product {
+    padding-top: 12px;
+  }
+  .co-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+  }
+  .co-thumb img {
+    width: 56px;
+    height: 56px;
+  }
+  .co-product-info {
+    gap: 2px;
+  }
+  .co-product-info strong {
+    font-size: 14px;
+  }
+  .co-product-info > span {
+    font-size: 12px;
+  }
+  .co-qty {
+    margin-top: 3px;
+    border-radius: 8px;
+  }
+  .co-qty button {
+    width: 28px;
+    height: 26px;
+  }
+  .co-qty span {
+    min-width: 26px;
+    font-size: 12.5px;
+  }
+  .co-product-price {
+    font-size: 15px;
+  }
+
+  /* Address */
+  .co-address-row {
+    gap: 10px;
+  }
+  .co-pin {
+    width: 34px;
+    height: 34px;
+  }
+  .co-pin svg {
+    width: 16px;
+    height: 16px;
+  }
+  .co-address-text strong {
+    font-size: 14px;
+  }
+  .co-address-text span {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .co-link {
+    font-size: 12.5px;
+  }
+
+  /* Form */
+  .co-grid {
+    gap: 10px;
+  }
+  .co-field {
+    gap: 4px;
+  }
+  .co-label {
+    font-size: 11.5px;
+  }
+  .co-field input,
+  .co-field select {
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .co-error {
+    font-size: 11px;
+  }
+  .co-form-actions {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .co-save,
+  .co-cancel {
+    flex: 1;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .co-save {
+    letter-spacing: 0.05em;
+  }
+
+  /* Note box */
+  .co-note {
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .co-note-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .co-note-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .co-note-body {
+    gap: 5px;
+  }
+  .co-note-body strong {
+    font-size: 13px;
+  }
+  .co-note-body ul {
+    padding-left: 14px;
+    gap: 5px;
+  }
+  .co-note-body li {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* Payment methods */
+  .co-methods {
+    gap: 8px;
+  }
+  .co-pay {
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .co-radio {
+    width: 18px;
+    height: 18px;
+  }
+  .co-radio::after {
+    width: 8px;
+    height: 8px;
+  }
+  .co-pay-text {
+    gap: 2px;
+  }
+  .co-pay-text strong {
+    font-size: 14px;
+  }
+  .co-pay-text > span {
+    font-size: 12px;
+  }
+  .co-badge {
+    padding: 2px 8px;
+    font-size: 10.5px;
+  }
+  .co-chips {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .co-chips i {
+    padding: 4px 11px;
+    font-size: 11.5px;
+  }
+
+  /* Price summary */
+  .co-row {
+    gap: 12px;
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  .co-row--total {
+    margin-top: 4px;
+    padding-top: 10px;
+    font-size: 14.5px;
+  }
+  .co-row--total > span:last-child {
+    font-size: 17px;
+  }
+  .co-split {
+    margin-top: 6px;
+    padding: 7px 10px;
+    border-radius: 10px;
+  }
+
+  /* Pay button + bottom bar */
+  .co-pay-btn {
+    height: 48px;
+    font-size: 13px;
+  }
+  .co-secured {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+  .co-bar {
+    padding: 10px 14px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  /* Empty state */
+  .co-empty {
+    gap: 12px;
+    padding: 70px 16px;
+  }
+  .co-empty-btn {
+    padding: 0 26px;
+  }
+}
+
+/* Bahut chhote phones (360px se kam) */
+@media (max-width: 360px) {
+  .co-body {
+    padding: 10px 12px 0;
+  }
+  .co-title {
+    font-size: 18px;
+  }
+  .co-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .co-product-info strong {
+    font-size: 13.5px;
+  }
+}

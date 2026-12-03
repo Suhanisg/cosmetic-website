@@ -5,32 +5,65 @@
 }
 
 .ann-bar {
-  min-height: 32px;
-  padding: 6px 12px;
+  min-height: 30px;
+  padding: 6px 8px;
   background: var(--maroon);
   color: var(--white);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 11px;
+  font-size: clamp(8px, 2.3vw, 11px);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  text-wrap: balance; 
 }
-
 .hdr-wrap {
   display: contents;
 }
 .hdr-main {
-  display: flex;
-  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* hamburger | (logo absolute) | icons */
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px var(--lp-side);
+  min-height: 58px;
+  padding: 8px var(--lp-side);
   background: var(--bg);
+  border-bottom: 1px solid var(--card);
+  transition: box-shadow 0.25s;
+}
+.hdr-main--stuck {
+  box-shadow: 0 6px 16px rgba(44, 33, 30, 0.08);
+}
+.hdr-burger {
+  grid-column: 1;
+  justify-self: start;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--text);
+  transition: background 0.2s, color 0.2s;
+}
+.hdr-burger:hover,
+.hdr-burger[aria-expanded="true"] {
+  background: var(--blush);
+  color: var(--maroon);
 }
 .hdr-logo {
+  /* mobile: header ke bilkul beech me, burger/icons ki width se alag */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   line-height: 0;
@@ -43,33 +76,13 @@
   max-width: 170px;
   object-fit: contain;
   mix-blend-mode: multiply;
+  margin-top: -4px;
 }
 .hdr-actions {
-  order: 2;
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   gap: 18px;
-}
-.hdr-search {
-  order: 3;
-  flex-basis: 100%;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px;
-  background: var(--white);
-  border: 1px solid var(--card);
-  border-radius: 999px;
-  color: var(--text-soft);
-}
-.hdr-search input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 14px;
-  color: var(--text);
 }
 .hdr-icon-btn {
   background: none;
@@ -95,39 +108,50 @@
   align-items: center;
   justify-content: center;
 }
+
+/* mobile: nav hamburger dabane par header ke neeche dropdown me khulta hai */
 .hdr-nav {
-  position: sticky;
-  top: 0;
-  z-index: 60;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
   display: flex;
-  gap: 26px;
-  overflow-x: auto;
-  white-space: nowrap;
-  padding: 0 var(--lp-side);
+  flex-direction: column;
+  padding: 4px var(--lp-side) 10px;
   background: var(--bg);
-  border-top: 1px solid var(--card);
   border-bottom: 1px solid var(--card);
-  transition: box-shadow 0.25s;
+  box-shadow: 0 16px 24px rgba(44, 33, 30, 0.1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
-.hdr-nav--stuck {
-  box-shadow: 0 6px 16px rgba(44, 33, 30, 0.08);
+.hdr-nav--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 .hdr-nav-link {
-  padding: 12px 0;
-  font-size: 13px;
+  padding: 14px 4px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.03em;
   color: var(--text);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1px solid var(--card);
   transition: color 0.2s, border-color 0.2s;
+}
+.hdr-nav-link:last-child {
+  border-bottom: none;
 }
 .hdr-nav-link:hover {
   color: var(--maroon);
 }
 .hdr-nav-link--active {
   color: var(--maroon);
-  border-bottom-color: var(--maroon);
+  font-weight: 600;
 }
 
 .bc-wrap {
@@ -711,7 +735,7 @@
 #faq,
 #contact,
 #promise {
-  scroll-margin-top: 66px;
+  scroll-margin-top: 90px;
 }
 
 @media (max-width: 767px) {
@@ -728,32 +752,54 @@
 }
 
 @media (min-width: 768px) {
-  .ann-bar {
-    font-size: 12px;
-  }
+ .ann-bar {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding: 6px 12px;
+}
   .hdr-main {
-    flex-wrap: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 32px;
     padding-top: 16px;
     padding-bottom: 16px;
+  }
+  .hdr-burger {
+    display: none;
+  }
+  .hdr-logo {
+    position: static;
+    transform: none;
   }
   .hdr-logo img {
     height: 44px;
     max-width: 200px;
   }
-  .hdr-search {
-    order: 2;
-    flex: 1;
-    flex-basis: auto;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-  .hdr-actions {
-    order: 3;
-  }
   .hdr-nav {
+    position: static;
+    flex: 1;
+    flex-direction: row;
     justify-content: center;
     gap: 36px;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+  .hdr-nav-link,
+  .hdr-nav-link:last-child {
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+  }
+  .hdr-nav-link--active {
+    font-weight: 500;
+    border-bottom-color: var(--maroon);
   }
   .lp-product-layout {
     display: grid;
@@ -764,7 +810,7 @@
   }
   .gal-wrap {
     position: sticky;
-    top: 70px;
+    top: 92px;
   }
   .pinfo-wrap {
     margin-top: 0;
@@ -842,7 +888,7 @@
     flex-direction: row-reverse;
     align-items: flex-start;
     gap: 14px;
-    top: 66px;
+    top: 92px;
   }
   .gal-hero {
     flex: 1;
@@ -885,5 +931,541 @@
   }
   100% {
     transform: scale(1);
+  }
+}
+/* ===== Share dropdown (WhatsApp + Copy link) ===== */
+.pinfo-share {
+  position: relative;
+}
+.pinfo-share-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  min-width: 150px;
+  padding: 6px;
+  background: var(--white);
+  border: 1px solid var(--card);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(44, 33, 30, 0.16);
+  transform-origin: top right;
+  animation: pinfo-share-in 0.16s ease-out;
+}
+.pinfo-share-menu::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 15px;
+  width: 10px;
+  height: 10px;
+  background: var(--white);
+  border-left: 1px solid var(--card);
+  border-top: 1px solid var(--card);
+  transform: rotate(45deg);
+}
+.pinfo-share-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pinfo-share-item:hover,
+.pinfo-share-item:focus-visible {
+  background: var(--blush);
+  outline: none;
+}
+.pinfo-share-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blush);
+  color: var(--maroon);
+}
+.pinfo-share-item:hover .pinfo-share-icon {
+  background: var(--white);
+}
+.pinfo-share-icon--wa {
+  background: #e3f6ea;
+  color: #1faa59;
+}
+@keyframes pinfo-share-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =====================================================================
+   MOBILE SIZE FIX (sirf phones: max 767px). Ye block file ke END me
+   hi rakhna, taaki upar ke rules ko override kar sake. Desktop same rahega.
+   ===================================================================== */
+@media (max-width: 767px) {
+  .lp-page {
+    --lp-side: 14px;
+  }
+
+  /* Header */
+  .hdr-main {
+    min-height: 50px;
+    padding: 6px var(--lp-side);
+  }
+  .hdr-burger {
+    width: 36px;
+    height: 36px;
+  }
+  .hdr-logo img {
+    height: 30px;
+    max-width: 130px;
+    margin-top: -2px;
+  }
+  .hdr-actions {
+    gap: 14px;
+  }
+  .hdr-icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .hdr-badge {
+    min-width: 15px;
+    height: 15px;
+    font-size: 9px;
+    top: -5px;
+    right: -8px;
+  }
+  .hdr-nav-link {
+    padding: 12px 4px;
+    font-size: 14px;
+  }
+
+  /* Breadcrumb */
+  .bc-wrap {
+    padding: 10px var(--lp-side) 4px;
+    font-size: 11px;
+  }
+
+  /* Gallery */
+  .lp-product-layout {
+    padding: 4px var(--lp-side) 32px;
+  }
+  .gal-hero {
+    border-radius: 14px;
+  }
+  .gal-sticker {
+    top: 8px;
+    right: 8px;
+    width: 54px;
+    height: 54px;
+    font-size: 8.5px;
+    border-width: 1.5px;
+  }
+  .gal-thumbs {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gal-thumb {
+    border-radius: 9px;
+    border-width: 1.5px;
+  }
+
+  /* Product info */
+  .pinfo-wrap {
+    margin-top: 14px;
+  }
+  .pinfo-rating {
+    gap: 6px;
+  }
+  .pinfo-stars svg {
+    width: 13px;
+    height: 13px;
+  }
+  .pinfo-rating-text {
+    font-size: 12px;
+  }
+  .pinfo-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .pinfo-top {
+    margin-top: 6px;
+    gap: 8px;
+  }
+  .pinfo-name {
+    font-size: 23px;
+    line-height: 1.15;
+  }
+  .pinfo-top-actions {
+    gap: 6px;
+  }
+  .pinfo-round {
+    width: 34px;
+    height: 34px;
+  }
+  .pinfo-round svg {
+    width: 16px;
+    height: 16px;
+  }
+  .pinfo-subtitle {
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .pinfo-price-row {
+    margin-top: 8px;
+    gap: 6px 8px;
+  }
+  .pinfo-price {
+    font-size: 26px;
+  }
+  .pinfo-mrp {
+    font-size: 12px;
+  }
+  .pinfo-off {
+    font-size: 12px;
+  }
+  .pinfo-tax {
+    font-size: 11px;
+  }
+
+  /* Offer + list */
+  .pinfo-offer {
+    margin-top: 12px;
+    padding: 9px 11px;
+    gap: 8px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+  .pinfo-offer svg {
+    width: 15px;
+    height: 15px;
+  }
+  .pinfo-list {
+    margin-top: 18px;
+    gap: 12px;
+  }
+  .pinfo-list li {
+    font-size: 13.5px;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .pinfo-list svg {
+    width: 15px;
+    height: 15px;
+    margin-top: 3px;
+  }
+  .pinfo-inbox li {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  /* Labels */
+  .pinfo-label {
+    font-size: 15px;
+    margin: 14px 0 10px;
+  }
+  .pinfo-label--inline {
+    margin: 0;
+  }
+
+  /* Shades */
+  .pinfo-shades {
+    gap: 14px;
+  }
+  .pinfo-shade {
+    gap: 5px;
+  }
+  .pinfo-shade-ring {
+    width: 34px;
+    height: 34px;
+    padding: 4px;
+  }
+  .pinfo-shade--selected .pinfo-shade-ring {
+    box-shadow: 0 0 0 3px var(--blush);
+  }
+  .pinfo-shade--selected .pinfo-shade-ring::after {
+    width: 13px;
+    height: 13px;
+    font-size: 7px;
+  }
+  .pinfo-shade-text {
+    font-size: 13px;
+  }
+
+  /* Sizes */
+  .pinfo-sizes {
+    gap: 8px;
+  }
+  .pinfo-size {
+    height: 40px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  .pinfo-size-label {
+    font-size: 14.5px;
+  }
+  .pinfo-size-price {
+    font-size: 13px;
+    padding-left: 6px;
+  }
+  .pinfo-size-dot {
+    width: 14px;
+    height: 14px;
+  }
+  .pinfo-size-dot::after {
+    width: 7px;
+    height: 7px;
+  }
+
+  /* Quantity */
+  .pinfo-qty-row {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .pinfo-qty button {
+    width: 32px;
+    height: 32px;
+  }
+  .pinfo-qty span {
+    min-width: 30px;
+    font-size: 14.5px;
+  }
+  .pinfo-stock {
+    font-size: 13px;
+  }
+
+  /* CTA buttons: ek hi line me, chhote */
+  .pinfo-ctas {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .pinfo-ctas > * {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    gap: 6px;
+  }
+  .pinfo-ctas > * svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Delivery */
+  .pinfo-delivery {
+    margin-top: 18px;
+    padding: 14px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+  .pinfo-delivery svg {
+    width: 20px;
+    height: 20px;
+  }
+  .pinfo-delivery-title {
+    font-size: 13.5px;
+  }
+  .pinfo-delivery input {
+    height: 38px;
+    min-width: 90px;
+    font-size: 13.5px;
+    padding: 0 12px;
+  }
+  .pinfo-check {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  .pinfo-delivery-note {
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  /* Share dropdown */
+  .pinfo-share-menu {
+    min-width: 140px;
+  }
+  .pinfo-share-item {
+    font-size: 13px;
+    padding: 8px;
+    gap: 10px;
+  }
+  .pinfo-share-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Similar products section */
+  .cmb-wrap {
+    margin: 20px var(--lp-side);
+    padding: 18px 12px 12px;
+    border-radius: 18px;
+  }
+  .cmb-head {
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .cmb-eyebrow {
+    font-size: 10px;
+  }
+  .cmb-title {
+    font-size: 21px;
+  }
+  .cmb-arrows {
+    gap: 8px;
+  }
+  .cmb-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .cmb-row {
+    gap: 12px;
+    padding: 4px 0 10px;
+  }
+
+  #product,
+  #similar,
+  #reels,
+  #reviews,
+  #faq,
+  #contact,
+  #promise {
+    scroll-margin-top: 64px;
+  }
+}
+
+/* Bahut chhote phones (360px se kam) */
+@media (max-width: 360px) {
+  .pinfo-name {
+    font-size: 21px;
+  }
+  .pinfo-price {
+    font-size: 24px;
+  }
+  .pinfo-ctas > * {
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* =====================================================================
+   SECTION CARDS: har section alag card (rounded + theme shade) me.
+   Ye block file ke sabse END me rakhna.
+   ===================================================================== */
+.pinfo-wrap {
+  --pcard-bg: color-mix(in srgb, var(--card) 60%, var(--bg));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* cards ke beech ka space gap se aata hai, isliye purane margins hata diye */
+.pinfo-wrap > * {
+  margin-top: 0;
+}
+.pinfo-card {
+  background: var(--pcard-bg);
+  border: 1px solid var(--card);
+  border-radius: 16px;
+  padding: 18px;
+}
+.pinfo-card > :first-child {
+  margin-top: 0;
+}
+.pinfo-card > :last-child {
+  margin-bottom: 0;
+}
+/* checklist card: list ka apna spacing */
+.pinfo-list.pinfo-card {
+  gap: 12px;
+}
+/* delivery ab card hi hai: white bg/border ki jagah theme shade */
+.pinfo-delivery.pinfo-card {
+  background: var(--pcard-bg);
+  border: 1px solid var(--card);
+  border-radius: 16px;
+}
+
+@media (max-width: 767px) {
+  .pinfo-wrap {
+    gap: 12px;
+  }
+  .pinfo-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .pinfo-list.pinfo-card {
+    gap: 11px;
+    padding: 14px;
+  }
+  .pinfo-delivery.pinfo-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+}
+
+/* Top block (rating + name + price): card background nahi, sirf plain */
+.pinfo-head {
+  background: none;
+  border: none;
+  padding: 0;
+}
+@media (max-width: 767px) {
+  .pinfo-head {
+    padding: 0 2px;
+  }
+}
+
+/* =====================================================================
+   SIMILAR PRODUCTS: peeche ka beige background hata diya (mobile + laptop)
+   ===================================================================== */
+.cmb-wrap {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+@media (max-width: 767px) {
+  .cmb-wrap {
+    padding: 0;
+    margin: 16px var(--lp-side);
+  }
+}
+
+@media (max-width: 767px) {
+  .hdr-main {
+    min-height: 56px;
+  }
+  .hdr-logo img {
+    height: 38px;
+    max-width: 160px;
+    margin-top: -2px;
+  }
+}
+
+/* 360px se chhote phones */
+@media (max-width: 360px) {
+  .hdr-logo img {
+    height: 34px;
+    max-width: 140px;
   }
 }
