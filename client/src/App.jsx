@@ -9,7 +9,10 @@ import AdminFaqs from "./pages/AdminFaqs";
 import Checkout from "./pages/Checkout";
 import ThankYou from "./pages/ThankYou";
 import WhatsAppButton from "./components/WhatsAppButton";
-import { getProduct } from "./data/products";
+import { getProduct } from "./data/store";
+import AdminApp from "./admin/AdminApp";
+
+
 
 function ScrollToTop() {
   const { pathname, state } = useLocation();
@@ -62,6 +65,7 @@ function App() {
         <Route path="/admin/faqs" element={<AdminFaqs />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/thank-you" element={<ThankYou />} />
+        <Route path="/admin/*" element={<AdminApp />} />
       </Routes>
       <ChatButton />
     </>

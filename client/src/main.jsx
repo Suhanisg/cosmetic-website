@@ -6,17 +6,20 @@ import App from "./App.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
 import { WishlistProvider } from "./context/WishlistContext.jsx";
+import ProductsGate from "./components/ProductsGate.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
-      <ToastProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <App />
-          </WishlistProvider>
-        </CartProvider>
-      </ToastProvider>
+       <BrowserRouter>
+      <ProductsGate>
+        <ToastProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <App />
+            </WishlistProvider>
+          </CartProvider>
+        </ToastProvider>
+      </ProductsGate>
     </BrowserRouter>
   </StrictMode>
 );

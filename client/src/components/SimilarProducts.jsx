@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Check, Heart } from "lucide-react";
-import { products, cardImages, cardPrice } from "../data/products";
+import { products, cardImages, cardPrice } from "../data/store";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
 

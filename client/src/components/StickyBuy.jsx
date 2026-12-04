@@ -1,6 +1,6 @@
 import { Tag } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { cardPrice } from "../data/products";
+import { cardPrice } from "../data/store";
 import { saveCheckout } from "../utils/checkout";
 import "./StickyBuy.css";
 

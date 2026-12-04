@@ -1,4 +1,4 @@
-import { getProduct, cardImages } from "../data/products";
+import { getProduct, cardImages } from "../data/store";
 
 export function describeLine(item) {
   const product = getProduct(item.productId);

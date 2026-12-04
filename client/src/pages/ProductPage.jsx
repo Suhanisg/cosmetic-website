@@ -13,7 +13,7 @@ import Faq from "../components/Faq";
 import Footer from "../components/Footer";
 import StickyBuy from "../components/StickyBuy";
 import BrandInfo from "../components/BrandInfo";
-import { getProduct } from "../data/products";
+import { getProduct } from "../data/store";
 import "./Landing.css";
 
 function makeSlides(product, shade) {

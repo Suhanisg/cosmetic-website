@@ -17,7 +17,7 @@ import BrandInfo from "../components/BrandInfo";
 import Footer from "../components/Footer";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
-import { getProduct, cardImages, cardPrice } from "../data/products";
+import { getProduct, cardImages, cardPrice } from "../data/store";
 import "./Landing.css";
 import "./WishlistPage.css";
 
