@@ -6,7 +6,6 @@ import {
   MapPin,
   Minus,
   Plus,
-  Info,
   ShieldCheck,
 } from "lucide-react";
 import { checkout, indianStates } from "../data/checkout";
@@ -18,6 +17,8 @@ import {
 } from "../utils/checkout";
 import { describeLine } from "../utils/cartLines";
 import { useCart } from "../context/CartContext";
+import { payForOrder } from "../utils/payment";
+import RefundPolicy from "../components/RefundPolicy";
 import "./Checkout.css";
 
 const emptyForm = {
@@ -70,6 +71,7 @@ function Checkout() {
   const [form, setForm] = useState(savedAddress || emptyForm);
   const [errors, setErrors] = useState({});
   const [placing, setPlacing] = useState(false);
+  const [payError, setPayError] = useState("");
 
   if (baseLines.length === 0) {
     return (
@@ -95,11 +97,8 @@ function Checkout() {
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const discount = itemTotal - subtotal;
   const off = Math.round((discount / itemTotal) * 100);
-  const fee = checkout.fee * (checkout.feePerItem ? itemCount : 1);
-  const total = subtotal + fee;
-  const feeText = checkout.feePerItem
-    ? `₹${checkout.fee} per product`
-    : `₹${checkout.fee} per order`;
+  const total = subtotal;
+  const advance = Math.min(checkout.advance, total);
   const single = lines.length === 1 ? lines[0] : null;
   const itemLabel = single
     ? `Item total (MRP ₹${single.unitMrp}${single.qty > 1 ? ` × ${single.qty}` : ""})`
@@ -123,7 +122,7 @@ function Checkout() {
     setEditing(false);
   };
 
-  const placeOrder = () => {
+  const placeOrder = async () => {
     if (placing) return;
     let addr = address;
 
@@ -143,40 +142,32 @@ function Checkout() {
     }
 
     setPlacing(true);
-    const order = {
-      id: `YOR-${Math.floor(10000 + Math.random() * 90000)}`,
-      name: single ? single.name : `${lines.length} products`,
-      variant: single ? single.variant : `${itemCount} items`,
-      items: lines.map((l) => ({
-        productId: l.product.id,
-        name: l.name,
-        variant: l.variant,
-        qty: l.qty,
-        price: l.unitPrice,
-      })),
-      qty: itemCount,
-      method,
-      subtotal,
-      fee,
-      total,
-      paidNow: method === "online" ? total : fee,
-      payOnDelivery: method === "cod" ? subtotal : 0,
-      address: addr,
-      at: new Date().toISOString(),
-    };
-
-    setTimeout(() => {
+    setPayError("");
+    try {
+      const order = await payForOrder({
+        method,
+        address: addr,
+        items: lines.map((l) => ({
+          productId: l.product.id,
+          sizeIndex: l.sizeIndex,
+          shadeId: l.shadeId,
+          qty: l.qty,
+        })),
+      });
       saveOrder(order);
       if (fromCart) clear();
       navigate("/thank-you", { state: { order } });
-    }, 900);
+    } catch (e) {
+      setPayError(e.message);
+      setPlacing(false);
+    }
   };
 
   const payLabel = placing
     ? "Placing your order..."
     : method === "online"
     ? `Pay ₹${total} securely`
-    : `Pay ₹${fee} & place order`;
+    : `Pay ₹${advance} & place order`;
 
   const payButton = (
     <button
@@ -190,10 +181,13 @@ function Checkout() {
   );
 
   const secured = (
-    <p className="co-secured">
-      <ShieldCheck size={14} />
-      Secured by Razorpay
-    </p>
+    <>
+      {payError && <p className="co-pay-error">{payError}</p>}
+      <p className="co-secured">
+        <ShieldCheck size={14} />
+        Secured by Razorpay
+      </p>
+    </>
   );
 
   return (
@@ -388,19 +382,7 @@ function Checkout() {
             )}
           </section>
 
-          <section className="co-note">
-            <span className="co-note-icon">
-              <Info size={18} />
-            </span>
-            <div className="co-note-body">
-              <strong>{checkout.noteTitle}</strong>
-              <ul>
-                {checkout.noteLines.map((line) => (
-                  <li key={line}>{line.replace("{fee}", feeText)}</li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          <RefundPolicy method={method} total={total} />
 
           <section className="co-methods">
             <h2 className="co-h2">How would you like to pay?</h2>
@@ -442,7 +424,7 @@ function Checkout() {
                 <strong>Cash on delivery</strong>
                 <span>Pay in cash when your order arrives</span>
                 <span className="co-pay-split">
-                  ₹{fee} paid online now · ₹{subtotal} in cash on delivery
+                  ₹{advance} paid online now · ₹{total - advance} in cash on delivery
                 </span>
               </div>
             </label>
@@ -461,8 +443,8 @@ function Checkout() {
               <span className="co-minus">− ₹{discount}</span>
             </div>
             <div className="co-row">
-              <span>{checkout.feeLabel}</span>
-              <span>₹{fee}</span>
+              <span>Shipping</span>
+              <span>Free</span>
             </div>
             <div className="co-row co-row--total">
               <span>Total payable</span>
@@ -472,11 +454,11 @@ function Checkout() {
               <div className="co-split">
                 <div className="co-row">
                   <span>Pay now (online)</span>
-                  <span>₹{fee}</span>
+                  <span>₹{advance}</span>
                 </div>
                 <div className="co-row">
                   <span>Pay on delivery (cash)</span>
-                  <span>₹{subtotal}</span>
+                  <span>₹{total - advance}</span>
                 </div>
               </div>
             )}

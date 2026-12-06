@@ -1,0 +1,54 @@
+.rfp-box {
+  padding: 16px;
+  border: 2px solid #b3261e;
+  border-radius: 16px;
+  background: #fff4f2;
+}
+.rfp-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  color: #b3261e;
+}
+.rfp-title svg {
+  flex-shrink: 0;
+}
+.rfp-list {
+  display: grid;
+  gap: 10px;
+}
+.rfp-rule {
+  padding: 12px;
+  border: 1px solid #f0c9c4;
+  border-radius: 12px;
+  background: #fff;
+}
+.rfp-rule--on {
+  border: 2px solid #b3261e;
+}
+.rfp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.rfp-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rfp-rule p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}

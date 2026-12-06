@@ -577,16 +577,11 @@
   border-top: 1px solid var(--card);
 }
 
-/* =====================================================================
-   MOBILE SIZE FIX (sirf phones: max 767px). Ye block file ke END me hi
-   rakhna taaki upar ke rules ko override kar sake. Desktop same rahega.
-   ===================================================================== */
 @media (max-width: 767px) {
   .co-page {
     padding-bottom: 92px;
   }
 
-  /* Top bar */
   .co-top {
     padding: 8px 14px 10px;
   }
@@ -610,7 +605,6 @@
     height: 14px;
   }
 
-  /* Steps */
   .co-steps {
     margin-top: 10px;
     gap: 6px;
@@ -623,7 +617,6 @@
     margin-bottom: 5px;
   }
 
-  /* Layout */
   .co-body {
     padding: 12px 14px 0;
     gap: 12px;
@@ -633,7 +626,6 @@
     gap: 12px;
   }
 
-  /* Cards */
   .co-card {
     padding: 12px;
     border-radius: 14px;
@@ -647,7 +639,6 @@
     font-size: 20px;
   }
 
-  /* Product row */
   .co-items {
     gap: 12px;
   }
@@ -691,7 +682,6 @@
     font-size: 15px;
   }
 
-  /* Address */
   .co-address-row {
     gap: 10px;
   }
@@ -714,7 +704,6 @@
     font-size: 12.5px;
   }
 
-  /* Form */
   .co-grid {
     gap: 10px;
   }
@@ -750,7 +739,6 @@
     letter-spacing: 0.05em;
   }
 
-  /* Note box */
   .co-note {
     gap: 10px;
     padding: 12px;
@@ -779,7 +767,6 @@
     line-height: 1.45;
   }
 
-  /* Payment methods */
   .co-methods {
     gap: 8px;
   }
@@ -818,7 +805,6 @@
     font-size: 11.5px;
   }
 
-  /* Price summary */
   .co-row {
     gap: 12px;
     padding: 5px 0;
@@ -838,7 +824,6 @@
     border-radius: 10px;
   }
 
-  /* Pay button + bottom bar */
   .co-pay-btn {
     height: 48px;
     font-size: 13px;
@@ -851,7 +836,6 @@
     padding: 10px 14px calc(8px + env(safe-area-inset-bottom));
   }
 
-  /* Empty state */
   .co-empty {
     gap: 12px;
     padding: 70px 16px;
@@ -861,7 +845,6 @@
   }
 }
 
-/* Bahut chhote phones (360px se kam) */
 @media (max-width: 360px) {
   .co-body {
     padding: 10px 12px 0;
@@ -875,4 +858,11 @@
   .co-product-info strong {
     font-size: 13.5px;
   }
+}
+
+.co-pay-error {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 14px;
+  color: #b3261e;
 }

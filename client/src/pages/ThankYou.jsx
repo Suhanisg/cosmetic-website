@@ -1,9 +1,18 @@
-import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, Check, MapPin, MessageCircle, Phone, Info } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";import {
+  ArrowLeft,
+  Check,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Info,
+  PackageCheck,
+  ShoppingBag,
+} from "lucide-react";
 import logo from "../assets/logo.PNG";
 import Footer from "../components/Footer";
 import { brand } from "../data/brand";
 import { loadLastOrder } from "../utils/checkout";
+import { checkout } from "../data/checkout";
 import "./ThankYou.css";
 
 const day = (d) =>
@@ -102,7 +111,7 @@ function ThankYou() {
           </div>
           <p className="ty-eyebrow">ORDER CONFIRMED</p>
           <h1 className="ty-title">Thank you!</h1>
-                           <p className="ty-sub">
+          <p className="ty-sub">
             Your order is being packed with care. We will keep you updated on
             WhatsApp at every step.
           </p>
@@ -158,8 +167,8 @@ function ThankYou() {
               <span>₹{order.subtotal}</span>
             </div>
             <div>
-              <span>Shipping & handling (non-refundable)</span>
-              <span>₹{order.fee}</span>
+              <span>Shipping</span>
+              <span>Free</span>
             </div>
             <div className="ty-sum-total">
               <span>Total</span>
@@ -183,14 +192,20 @@ function ThankYou() {
               </div>
             )}
           </div>
-
+{/* 
           {cod && (
             <p className="ty-note">
               <Info size={15} />
               Please keep ₹{order.payOnDelivery} ready in cash when your order
               arrives.
             </p>
-          )}
+          )} */}
+
+          <p className="ty-refund">
+            {cod
+              ? `Your ₹${order.paidNow} advance is non-refundable if you cancel or return this order.`
+              : `If you return this order, ₹${Math.min(checkout.advance, order.total)} will be deducted from your refund.`}
+          </p>
         </section>
 
         <div className="ty-two">
@@ -223,26 +238,28 @@ function ThankYou() {
                 <li key={s.label} className={s.done ? "ty-step ty-step--done" : "ty-step"}>
                   <i>{s.done && <Check size={11} strokeWidth={3} />}</i>
                   <span className="ty-step-label">{s.label}</span>
-                  <span className="ty-step-note">{s.done ? s.note : s.note}</span>
+                  <span className="ty-step-note">{s.note}</span>
                 </li>
               ))}
             </ol>
           </section>
         </div>
 
-        <div className="ty-actions">
-          <a
-            className="yo-btn yo-btn--primary ty-btn"
-            href={wa(`Hi! I'd like an update on my order #${order.id}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Track my order
-          </a>
-          <Link to="/" className="yo-btn ty-btn ty-btn--outline">
-            Continue shopping
-          </Link>
-        </div>
+      <div className="ty-actions">
+  <a
+    className="yo-btn yo-btn--primary ty-btn"
+    href={wa(`Hi! I'd like an update on my order #${order.id}.`)}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <PackageCheck size={18} />
+    Track my order
+  </a>
+  <Link to="/" className="yo-btn ty-btn ty-btn--outline">
+    <ShoppingBag size={18} />
+    Continue shopping
+  </Link>
+</div>
 
         <a
           className="ty-help"

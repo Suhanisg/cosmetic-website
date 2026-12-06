@@ -8,6 +8,10 @@ const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const adminProductRoutes = require("./routes/adminProductRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const adminOrderRoutes = require("./routes/adminOrderRoutes");
+const faqRoutes = require("./routes/faqRoutes");
+const adminFaqRoutes = require("./routes/adminFaqRoutes");
 
 const app = express();
 
@@ -40,6 +44,10 @@ app.use("/api/admin/auth", authRoutes);
 app.use("/api/admin/products", adminProductRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/admin/uploads", uploadRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/admin/orders", adminOrderRoutes);
+app.use("/api/faqs", faqRoutes);
+app.use("/api/admin/faqs", adminFaqRoutes);
 
 // route na mile to
 app.use((_req, res) => {

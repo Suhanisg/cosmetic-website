@@ -21,8 +21,7 @@ function CartPage() {
   const mrpTotal = lines.reduce((n, l) => n + l.unitMrp * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const discount = mrpTotal - subtotal;
-  const fee = checkout.fee * (checkout.feePerItem ? itemCount : 1);
-  const total = subtotal + fee;
+  const total = subtotal;
 
   const goCheckout = () => {
     saveCheckout({
@@ -127,16 +126,16 @@ function CartPage() {
                   <span className="crt-minus">− ₹{discount}</span>
                 </div>
                 <div className="crt-row">
-                  <span>{checkout.feeLabel}</span>
-                  <span>₹{fee}</span>
+                  <span>Shipping</span>
+                  <span>Free</span>
                 </div>
                 <div className="crt-row crt-row--total">
                   <span>Total payable</span>
                   <span>₹{total}</span>
                 </div>
                 <p className="crt-note">
-                  The shipping & handling fee is non-refundable. You can pay online
-                  or choose Cash on Delivery at the next step.
+                  Free shipping. ₹{checkout.advance} is not refunded if you return
+                  your order.
                 </p>
 
                 <button

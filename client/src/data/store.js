@@ -19,6 +19,7 @@ const normalize = (p) => ({
     src: item.src || p.images?.[0] || dummyPhoto,
   })),
   offer: p.offer?.text ? p.offer : undefined,
+    includes: p.includes?.length ? p.includes : undefined,
 });
 
 export async function loadProducts() {

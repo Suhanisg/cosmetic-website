@@ -34,7 +34,7 @@ function ScrollToTop() {
 
 function ChatButton() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/checkout") || pathname.startsWith("/admin")) {
+   if (["/checkout", "/thank-you", "/admin"].some((p) => pathname.startsWith(p))) {
     return null;
   }
 

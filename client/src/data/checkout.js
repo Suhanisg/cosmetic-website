@@ -1,13 +1,7 @@
+const ADVANCE = 50;
+
 export const checkout = {
-  fee: 40,
-  feePerItem: true,
-  feeLabel: "Shipping & handling (non-refundable)",
-  noteTitle: "Please read before you pay",
-  noteLines: [
-    "Whether you pay online or choose Cash on Delivery, a shipping & handling fee of {fee} is charged online to confirm your order.",
-    "On Cash on Delivery orders, only this fee is paid now. The rest of the amount is paid in cash when your order arrives.",
-    "This fee is non-refundable. It will not be returned if you cancel the order or return the product later.",
-  ],
+  advance: ADVANCE,
 };
 
 export const indianStates = [
