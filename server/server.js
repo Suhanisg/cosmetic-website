@@ -12,6 +12,10 @@ const orderRoutes = require("./routes/orderRoutes");
 const adminOrderRoutes = require("./routes/adminOrderRoutes");
 const faqRoutes = require("./routes/faqRoutes");
 const adminFaqRoutes = require("./routes/adminFaqRoutes");
+const { startTrackingSync } = require("./services/trackingSync");
+const dashboardRoutes = require("./routes/dashboardRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
+const adminWishlistRoutes = require("./routes/adminWishlistRoutes");
 
 const app = express();
 
@@ -48,6 +52,9 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/faqs", faqRoutes);
 app.use("/api/admin/faqs", adminFaqRoutes);
+app.use("/api/admin/dashboard", dashboardRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/admin/wishlist", adminWishlistRoutes);
 
 // route na mile to
 app.use((_req, res) => {
@@ -75,7 +82,10 @@ const PORT = process.env.PORT || 5000;
 
 connectDB()
   .then(() => {
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+        app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+      startTrackingSync();
+    });
   })
   .catch((err) => {
     console.error("Startup failed:", err.message);

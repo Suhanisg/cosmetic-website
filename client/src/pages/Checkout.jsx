@@ -19,6 +19,7 @@ import { describeLine } from "../utils/cartLines";
 import { useCart } from "../context/CartContext";
 import { payForOrder } from "../utils/payment";
 import RefundPolicy from "../components/RefundPolicy";
+import { linkPhone } from "../utils/wishlistSync";
 import "./Checkout.css";
 
 const emptyForm = {
@@ -141,8 +142,12 @@ function Checkout() {
       addr = form;
     }
 
-    setPlacing(true);
+        setPlacing(true);
     setPayError("");
+
+    // number mila: is browser ki purani wishlist us number se jud jaye
+    linkPhone(addr.phone).catch(() => {});
+
     try {
       const order = await payForOrder({
         method,
@@ -154,6 +159,10 @@ function Checkout() {
           qty: l.qty,
         })),
       });
+
+      // payment ho gaya: jo products order hue unpe "ordered" lag jaye
+      linkPhone(addr.phone, lines.map((l) => String(l.product.id))).catch(() => {});
+
       saveOrder(order);
       if (fromCart) clear();
       navigate("/thank-you", { state: { order } });
@@ -161,8 +170,7 @@ function Checkout() {
       setPayError(e.message);
       setPlacing(false);
     }
-  };
-
+  }
   const payLabel = placing
     ? "Placing your order..."
     : method === "online"

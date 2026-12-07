@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, RefreshCw } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import "./Orders.css";
 
 const STATUSES = ["confirmed", "packed", "shipped", "delivered", "cancelled", "returned"];
 const CLOSED = ["cancelled", "returned"];
 const ADVANCE = 50;
+const FILTERS = ["all", "ready", ...STATUSES];
 
 const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -15,7 +17,7 @@ const whatsappLink = (o) => {
   return `https://wa.me/91${o.address.phone}?text=${encodeURIComponent(text)}`;
 };
 
-function OrderCard({ order, onSave }) {
+function OrderCard({ order, onSave, onTrack }) {
   const [tracking, setTracking] = useState(order.trackingId || "");
   const a = order.address;
   const cod = order.method === "cod";
@@ -81,6 +83,16 @@ function OrderCard({ order, onSave }) {
         </p>
       )}
 
+      {order.trackingStatus && (
+        <p className="ord-track">
+          Delhivery: {order.trackingStatus}
+          {order.trackingLocation ? ` · ${order.trackingLocation}` : ""}
+          {order.trackingUpdatedAt
+            ? ` · updated ${new Date(order.trackingUpdatedAt).toLocaleString("en-IN")}`
+            : ""}
+        </p>
+      )}
+
       <div className="ord-foot">
         <input
           placeholder="Delhivery tracking ID"
@@ -88,6 +100,11 @@ function OrderCard({ order, onSave }) {
           onChange={(e) => setTracking(e.target.value)}
         />
         <button onClick={() => onSave(order, { trackingId: tracking })}>Save</button>
+        {order.trackingId && (
+          <button onClick={() => onTrack(order)}>
+            <RefreshCw size={14} /> Refresh tracking
+          </button>
+        )}
         <a href={whatsappLink(order)} target="_blank" rel="noopener noreferrer">
           <MessageCircle size={15} /> WhatsApp
         </a>
@@ -98,7 +115,9 @@ function OrderCard({ order, onSave }) {
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
-  const [filter, setFilter] = useState("all");
+  const [params] = useSearchParams();
+  const initial = params.get("filter");
+  const [filter, setFilter] = useState(FILTERS.includes(initial) ? initial : "all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -119,7 +138,23 @@ export default function Orders() {
     }
   };
 
-  const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const track = async (order) => {
+    setError("");
+    try {
+      const { order: updated } = await api(`/orders/${order._id}/track`, { method: "POST" });
+      setOrders((list) => list.map((o) => (o._id === updated._id ? updated : o)));
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const shown = orders.filter((o) => {
+    if (filter === "all") return true;
+    if (filter === "ready") {
+      return ["confirmed", "packed"].includes(o.status) && !o.trackingId;
+    }
+    return o.status === filter;
+  });
 
   return (
     <div className="ord-page">
@@ -127,6 +162,7 @@ export default function Orders() {
         <p>{shown.length} orders</p>
         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="all">All orders</option>
+          <option value="ready">Ready to ship</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {label(s)}
@@ -144,7 +180,7 @@ export default function Orders() {
       ) : (
         <ul className="ord-list">
           {shown.map((o) => (
-            <OrderCard key={o._id} order={o} onSave={save} />
+            <OrderCard key={o._id} order={o} onSave={save} onTrack={track} />
           ))}
         </ul>
       )}

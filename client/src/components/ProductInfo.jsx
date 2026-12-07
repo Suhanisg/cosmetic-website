@@ -112,16 +112,28 @@ function ProductInfo({
     showToast("Added to bag", { label: "View bag", to: "/cart" });
   };
 
-  const toggleWish = () => {
-    const wasWished = wished;
-    toggle(product.id);
-    if (!wasWished) {
-      showToast("Added to wishlist", {
-        label: "View wishlist",
-        to: "/wishlist",
-      });
-    }
-  };
+ const toggleWish = () => {
+  const image =
+    typeof product.image === "string"
+      ? product.image
+      : typeof product.images?.[0] === "string"
+        ? product.images[0]
+        : "";
+
+  const result = toggle(product.id, {
+    name: product.name,
+    price: sel.price,
+    image,
+  });
+
+  // "prompt" me number wala sheet khud dikhta hai, to toast alag se nahi
+  if (result === "added") {
+    showToast("Added to wishlist", {
+      label: "View wishlist",
+      to: "/wishlist",
+    });
+  }
+};
 
   const checkPin = () => {
     setPinMsg(

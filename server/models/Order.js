@@ -38,6 +38,9 @@ const orderSchema = new mongoose.Schema(
     razorpayOrderId: { type: String, index: true },
     razorpayPaymentId: String,
     trackingId: String,
+    trackingStatus: String,
+    trackingLocation: String,
+    trackingUpdatedAt: Date,
   },
   { timestamps: true }
 );

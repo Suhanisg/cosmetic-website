@@ -118,16 +118,21 @@ function SimilarProducts({
                             <button
                 className={`cmb-heart ${has(p.id) ? "cmb-heart--on" : ""}`}
                 aria-label={has(p.id) ? "Remove from wishlist" : "Add to wishlist"}
-                               onClick={(e) => {
-                  e.stopPropagation();
-                  if (!has(p.id)) {
-                    showToast("Added to wishlist", {
-                      label: "View wishlist",
-                      to: "/wishlist",
-                    });
-                  }
-                  toggle(p.id);
-                }}
+                              onClick={(e) => {
+  e.stopPropagation();
+  const result = toggle(p.id, {
+    name: p.name,
+    price,
+    image: imgs[0]?.src || "",
+  });
+
+  if (result === "added") {
+    showToast("Added to wishlist", {
+      label: "View wishlist",
+      to: "/wishlist",
+    });
+  }
+}}
               >
                 <Heart size={17} fill={has(p.id) ? "currentColor" : "none"} />
               </button>
