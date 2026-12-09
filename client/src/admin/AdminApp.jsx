@@ -10,10 +10,11 @@ import Products from "./pages/Products";
 import ProductForm from "./pages/ProductForm";
 import Orders from "./pages/Orders";
 import Faqs from "./pages/Faqs";
+import Wishlist from "./pages/Wishlist";
 
 const SOON = [
   { path: "offers", title: "Offers", step: 6, text: "Create and manage coupon codes and special offers." },
-  { path: "wishlist", title: "Wishlist insights", step: 5, text: "See which products are wishlisted most and who left their number." },
+  
   { path: "reviews", title: "Reviews", step: 6, text: "Add, edit and hide customer reviews shown on the store." },
   { path: "reels", title: "Reels", step: 6, text: "Manage the reels shown in the See in Action section." },
  
@@ -35,6 +36,7 @@ export default function AdminApp() {
               <Route path="products/:id" element={<ProductForm />} />
               <Route path="orders" element={<Orders />} />
               <Route path="faq" element={<Faqs />} />
+              <Route path="wishlist" element={<Wishlist />} />
               {SOON.map((s) => (
                 <Route key={s.path} path={s.path} element={<ComingSoon {...s} />} />
               ))}

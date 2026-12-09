@@ -146,18 +146,22 @@ exports.leads = async (req, res, next) => {
             },
           },
           lastSavedAt: { $max: "$createdAt" },
-          pendingCount: { $sum: { $cond: ["$followedUp", 0, 1] } },
+                   pendingCount: { $sum: { $cond: ["$followedUp", 0, 1] } },
+          followUpCount: { $max: "$followUpCount" },
+          lastFollowedUpAt: { $max: "$followedUpAt" },
         },
       },
       { $sort: { lastSavedAt: -1 } },
       { $limit: 500 },
     ]);
 
-    let leads = rows.map((r) => ({
+      let leads = rows.map((r) => ({
       phone: r._id,
       items: r.items,
       lastSavedAt: r.lastSavedAt,
       followedUp: r.pendingCount === 0,
+      followUpCount: r.followUpCount || 0,
+      lastFollowedUpAt: r.lastFollowedUpAt || null,
     }));
 
     const counts = {
@@ -175,17 +179,22 @@ exports.leads = async (req, res, next) => {
   }
 };
 
-// PATCH /api/admin/wishlist/leads/:phone   body: { followedUp: true|false }
+
 exports.setFollowedUp = async (req, res, next) => {
   try {
     const phone = cleanPhone(req.params.phone);
     if (!phone) return res.status(400).json({ message: "Invalid phone number." });
 
     const followedUp = !!req.body.followedUp;
-    await WishlistItem.updateMany(
-      { phone },
-      { $set: { followedUp, followedUpAt: followedUp ? new Date() : null } }
-    );
+    const logSent = followedUp && !!req.body.logSent;
+
+    const update = { $set: { followedUp } };
+    if (logSent) {
+      update.$set.followedUpAt = new Date();
+      update.$inc = { followUpCount: 1 };
+    }
+
+    await WishlistItem.updateMany({ phone }, update);
     res.json({ ok: true, followedUp });
   } catch (err) {
     next(err);

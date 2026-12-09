@@ -1,0 +1,128 @@
+/* wrapper clicks na roke */
+.wln-wrap {
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 1250;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.wln-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  max-width: 680px;
+  padding: 12px 44px 12px 14px;
+  background: var(--bg, #fbf6f0);
+  border: 1px solid #e3cfa0;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(44, 17, 20, 0.18);
+  pointer-events: auto;
+  animation: wln-in 0.3s ease-out;
+}
+@keyframes wln-in {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.wln-bar--out {
+  animation: wln-out 0.22s ease-in forwards;
+}
+@keyframes wln-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+.wln-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f7e4e4;
+  color: #8a3a45;
+}
+.wln-text {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #3b2a2c;
+}
+.wln-text strong {
+  color: #8a3a45;
+}
+.wln-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.wln-buy {
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid #b9923f;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e8cc8e, #cfa95a);
+  color: #3b1a1d;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wln-buy:hover {
+  filter: brightness(1.05);
+}
+.wln-view {
+  padding: 6px 2px;
+  border: none;
+  background: transparent;
+  color: #8a3a45;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wln-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a7468;
+  cursor: pointer;
+}
+.wln-x:hover {
+  background: #f3e7da;
+}
+
+/* chhoti screen: buttons neeche wali line me */
+@media (max-width: 520px) {
+  .wln-actions {
+    width: 100%;
+    padding-left: 46px;
+  }
+}

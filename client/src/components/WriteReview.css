@@ -1,0 +1,408 @@
+.wrv-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+}
+.wrv-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid #b98a62;
+  border-radius: 999px;
+  background: #fff;
+  color: #9c6b4a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.wrv-open:hover {
+  background: #faf3ec;
+}
+.wrv-open:focus-visible {
+  outline: 3px solid rgba(156, 107, 74, 0.3);
+  outline-offset: 2px;
+}
+
+.wrv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(44, 33, 30, 0.5);
+  animation: wrv-fade 0.2s ease-out;
+}
+.wrv-dialog {
+  position: relative;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 18px 16px calc(14px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  color: #2c211e;
+  box-shadow: 0 -12px 40px rgba(44, 33, 30, 0.2);
+  animation: wrv-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wrv-dialog::-webkit-scrollbar {
+  display: none;
+}
+@keyframes wrv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wrv-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes wrv-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes wrv-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.wrv-backdrop--out {
+  animation: wrv-fade-out 0.28s ease-in forwards;
+}
+.wrv-dialog--out {
+  animation: wrv-down 0.28s ease-in forwards;
+  pointer-events: none;
+}
+
+.wrv-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #faf3ec;
+  color: #6b5a52;
+  cursor: pointer;
+}
+.wrv-close:hover {
+  background: #f1e2d3;
+}
+
+.wrv-title {
+  margin: 0 36px 2px 0;
+  font-size: 18px;
+  color: #2c211e;
+}
+.wrv-lead {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: #6b5a52;
+}
+
+.wrv-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.wrv-field label,
+.wrv-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c211e;
+}
+.wrv-label em {
+  font-style: normal;
+  font-weight: 400;
+  color: #6b7280;
+}
+.wrv-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+}
+.wrv-field input,
+.wrv-field select,
+.wrv-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border: 1px solid #e6d2bf;
+  border-radius: 10px;
+  background: #fff;
+  color: #2c211e;
+  font: inherit;
+  font-size: 14px;
+}
+.wrv-field textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+.wrv-field input::placeholder,
+.wrv-field textarea::placeholder {
+  color: #9ca3af;
+}
+.wrv-field input:focus,
+.wrv-field select:focus,
+.wrv-field textarea:focus {
+  outline: none;
+  border-color: #b98a62;
+  box-shadow: 0 0 0 3px rgba(156, 107, 74, 0.18);
+}
+.wrv-error {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.wrv-stars {
+  display: flex;
+  gap: 2px;
+}
+.wrv-star {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #d1d5db;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+.wrv-star:hover {
+  transform: scale(1.08);
+}
+.wrv-star--on {
+  color: #c9965f;
+}
+.wrv-star:focus-visible {
+  outline: 3px solid rgba(156, 107, 74, 0.3);
+}
+
+.wrv-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wrv-photo {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+.wrv-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #e6d2bf;
+}
+.wrv-photo button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #9c6b4a;
+  color: #fff;
+  cursor: pointer;
+}
+.wrv-add {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 56px;
+  height: 56px;
+  border: 1.5px dashed #b98a62;
+  border-radius: 12px;
+  background: #faf3ec;
+  color: #9c6b4a;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wrv-primary {
+  min-height: 42px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  background: #9c6b4a;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.wrv-primary:hover {
+  background: #b98a62;
+}
+.wrv-primary:focus-visible {
+  outline: 3px solid rgba(156, 107, 74, 0.35);
+  outline-offset: 2px;
+}
+.wrv-submit {
+  width: 100%;
+  margin-top: 2px;
+}
+.wrv-ghost {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #e6d2bf;
+  border-radius: 12px;
+  background: #fff;
+  color: #9c6b4a;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wrv-ghost:hover {
+  background: #faf3ec;
+}
+
+.wrv-thanks {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 8px 8px;
+  text-align: center;
+}
+.wrv-thanks h3 {
+  margin: 0;
+  font-size: 24px;
+  color: #2c211e;
+}
+.wrv-thanks p {
+  margin: 0;
+  color: #6b5a52;
+}
+.wrv-thanks-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #f1e2d3;
+  color: #9c6b4a;
+}
+.wrv-thanks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (min-width: 640px) {
+  .wrv-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+  .wrv-dialog {
+    max-width: 480px;
+    max-height: 92vh;
+    padding: 28px 26px 24px;
+    border-radius: 22px;
+    animation-name: wrv-pop;
+  }
+  .wrv-two {
+    gap: 0 12px;
+  }
+  .wrv-title {
+    font-size: 22px;
+  }
+  .wrv-lead {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .wrv-field {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .wrv-field label,
+  .wrv-label {
+    font-size: 13px;
+  }
+  .wrv-field input,
+  .wrv-field select,
+  .wrv-field textarea {
+    padding: 11px 13px;
+    font-size: 15px;
+  }
+  .wrv-field textarea {
+    min-height: 96px;
+  }
+  .wrv-star {
+    width: 44px;
+    height: 44px;
+  }
+  .wrv-close {
+    width: 36px;
+    height: 36px;
+    top: 14px;
+    right: 14px;
+  }
+}
+@keyframes wrv-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes wrv-pop-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+@media (min-width: 640px) {
+  .wrv-dialog--out {
+    animation-name: wrv-pop-out;
+  }
+}

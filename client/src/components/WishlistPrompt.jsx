@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, X, MessageCircle, CheckCircle2 } from "lucide-react";
 import "./WishlistPrompt.css";
 
@@ -7,10 +7,22 @@ export default function WishlistPrompt({ prompt, onSave, onSkip, onClose }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const leaving = useRef(false);
+
+  // pehle neeche slide ho, phir band
+  const leave = (cb) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    setClosing(true);
+    setTimeout(cb, 260);
+  };
 
   // har nayi baar sheet khule to form saaf
   useEffect(() => {
     if (prompt) {
+      leaving.current = false;
+      setClosing(false);
       setPhone("");
       setErr("");
       setBusy(false);
@@ -18,19 +30,19 @@ export default function WishlistPrompt({ prompt, onSave, onSkip, onClose }) {
     }
   }, [prompt]);
 
-  // number save hone ke baad 1.8s me band
+  // number save hone ke baad 1.8s me neeche slide hoke band
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(onClose, 1800);
+    const t = setTimeout(() => leave(onClose), 1800);
     return () => clearTimeout(t);
-  }, [done, onClose]);
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!prompt) return;
-    const onKey = (e) => e.key === "Escape" && onSkip();
+    const onKey = (e) => e.key === "Escape" && leave(onSkip);
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [prompt, onSkip]);
+  }, [prompt, onSkip]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!prompt) return null;
 
@@ -53,8 +65,12 @@ export default function WishlistPrompt({ prompt, onSave, onSkip, onClose }) {
 
   return (
     <div className="wlp-wrap" role="dialog" aria-label="Wishlist offer">
-      <div className="wlp-sheet">
-        <button className="wlp-x" aria-label="Close" onClick={onSkip}>
+      <div className={`wlp-sheet ${closing ? "wlp-sheet--out" : ""}`}>
+        <button
+          className="wlp-x"
+          aria-label="Close"
+          onClick={() => leave(onSkip)}
+        >
           <X size={18} />
         </button>
 
@@ -94,7 +110,11 @@ export default function WishlistPrompt({ prompt, onSave, onSkip, onClose }) {
 
             {err && <p className="wlp-err">{err}</p>}
 
-            <button className="wlp-skip" type="button" onClick={onSkip}>
+            <button
+              className="wlp-skip"
+              type="button"
+              onClick={() => leave(onSkip)}
+            >
               Skip for now
             </button>
           </>

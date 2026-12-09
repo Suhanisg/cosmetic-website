@@ -11,6 +11,7 @@ import ThankYou from "./pages/ThankYou";
 import WhatsAppButton from "./components/WhatsAppButton";
 import { getProduct } from "./data/store";
 import AdminApp from "./admin/AdminApp";
+import WishlistNudge from "./components/WishlistNudge";
 
 
 
@@ -68,6 +69,7 @@ function App() {
         <Route path="/admin/*" element={<AdminApp />} />
       </Routes>
       <ChatButton />
+      <WishlistNudge />
     </>
   );
 }

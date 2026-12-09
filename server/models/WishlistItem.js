@@ -10,6 +10,7 @@ const wishlistItemSchema = new mongoose.Schema(
     productImage: { type: String, default: "" },
     followedUp: { type: Boolean, default: false },
     followedUpAt: { type: Date },
+        followUpCount: { type: Number, default: 0 },
     ordered: { type: Boolean, default: false },
   },
   { timestamps: true }
@@ -18,4 +19,4 @@ const wishlistItemSchema = new mongoose.Schema(
 // ek browser ek product ek hi baar save kar sakta hai
 wishlistItemSchema.index({ anonId: 1, productId: 1 }, { unique: true });
 
-module.exports = mongoose.model("WishlistItem", wishlistItemSchema);
+module.exports = mongoose.model("WishlistItem", wishlistItemSchema);3

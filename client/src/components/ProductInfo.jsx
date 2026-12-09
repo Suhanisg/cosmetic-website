@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { saveCheckout } from "../utils/checkout";
+import { useReviewStats } from "../data/reviewStore";
 
 function ProductInfo({
   product,
@@ -25,6 +26,7 @@ function ProductInfo({
   onSizeChange,
 }) {
   const navigate = useNavigate();
+  const { average, total } = useReviewStats(product.name);
   const { addItem } = useCart();
   const { showToast } = useToast();
   const [added, setAdded] = useState(false);
@@ -150,11 +152,17 @@ function ProductInfo({
         <div className="pinfo-rating">
           <div className="pinfo-stars">
             {[1, 2, 3, 4, 5].map((n) => (
-              <Star key={n} size={15} fill="currentColor" />
+              <Star
+                key={n}
+                size={15}
+                fill={n <= Math.round(average) ? "currentColor" : "none"}
+              />
             ))}
           </div>
           <span className="pinfo-rating-text">
-            {product.rating} ({product.reviews} reviews)
+            {total
+              ? `${average.toFixed(1)} (${total} ${total === 1 ? "review" : "reviews"})`
+              : "No reviews yet"}
           </span>
           <span className="pinfo-badge">{product.badge}</span>
         </div>

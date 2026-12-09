@@ -8,9 +8,12 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { reviews } from "../data/reviews";
+import { addReview as pushReview, useAllReviews, useReviewStats, ratingOf } from "../data/reviewStore";
+import WriteReview from "./WriteReview";
 import "./Reviews.css";
 
 const tones = ["white", "sage", "gold", "sand", "rose"];
+const LEVELS = [5, 4, 3, 2, 1];
 const MAX_THUMBS = 3;
 
 function Stars({ value, size = 14 }) {
@@ -29,24 +32,53 @@ function Stars({ value, size = 14 }) {
 }
 
 function Reviews({ productName = "Premium Sindoor" }) {
-  const items = reviews.items;
-  const count = items.length;
+  const allReviews = useAllReviews();
+  const { counts, total: totalReviews, average: averageRating, items: ownReviews } =
+    useReviewStats(productName);
+  const [filter, setFilter] = useState(null);
   const [active, setActive] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [lightbox, setLightbox] = useState(null);
 
-  const levels = [5, 4, 3, 2, 1];
-  const total = levels.reduce((sum, n) => sum + reviews.counts[n], 0);
-  const average =
-    levels.reduce((sum, n) => sum + n * reviews.counts[n], 0) / total;
+  const items = filter
+    ? ownReviews.filter((r) => ratingOf(r) === filter)
+    : allReviews;
+  const count = items.length;
+
+  const pickLevel = (n) => {
+    if (!counts[n]) return;
+    setFilter((f) => (f === n ? null : n));
+    setActive(0);
+    setLeaving(false);
+  };
 
   const next = () => {
-    if (leaving) return;
+    if (leaving || count < 2) return;
     setLeaving(true);
     setTimeout(() => {
       setActive((a) => (a + 1) % count);
       setLeaving(false);
     }, 380);
+  };
+
+  const addReview = (r) => {
+    pushReview({
+      id: r.id,
+      name: r.name,
+      city: r.city,
+      product: r.product,
+      productName: String(r.product || "").split(/\s[-·]\s/)[0].trim(),
+      rating: r.rating,
+      stars: r.rating,
+      comment: r.text,
+      text: r.text,
+      photos: r.photos || [],
+      createdAt: new Date().toISOString(),
+      preview: true,
+    });
+    setFilter(null);
+    setLeaving(false);
+    setActive(0);
   };
 
   const closeBox = () => setLightbox(null);
@@ -89,18 +121,36 @@ function Reviews({ productName = "Premium Sindoor" }) {
             </span>
 
             <div className="rev-score">
-              <span className="rev-score-num">{average.toFixed(1)}</span>
+              <span className="rev-score-num">{averageRating.toFixed(1)}</span>
               <div className="rev-score-meta">
-                <Stars value={average} size={18} />
-                <span className="rev-score-count">{total} reviews</span>
+                <Stars value={averageRating} size={18} />
+                <span className="rev-score-count">
+                  {totalReviews} {totalReviews === 1 ? "review" : "reviews"}
+                </span>
               </div>
             </div>
 
             <ul className="rev-bars">
-              {levels.map((n) => {
-                const pct = (reviews.counts[n] / total) * 100;
+              {LEVELS.map((n) => {
+                const pct = totalReviews ? (counts[n] / totalReviews) * 100 : 0;
                 return (
-                  <li key={n} className="rev-bar-row">
+                  <li
+                    key={n}
+                    className={`rev-bar-row rev-bar-row--btn ${
+                      filter === n ? "rev-bar-row--on" : ""
+                    } ${counts[n] ? "" : "rev-bar-row--off"}`}
+                    role="button"
+                    tabIndex={counts[n] ? 0 : -1}
+                    aria-pressed={filter === n}
+                    aria-label={`${n} star reviews, ${counts[n]}`}
+                    onClick={() => pickLevel(n)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        pickLevel(n);
+                      }
+                    }}
+                  >
                     <span className="rev-bar-label">{n}</span>
                     <span className="rev-bar-track">
                       <span
@@ -108,14 +158,32 @@ function Reviews({ productName = "Premium Sindoor" }) {
                         style={{ width: `${pct}%` }}
                       />
                     </span>
-                    <span className="rev-bar-count">{reviews.counts[n]}</span>
+                    <span className="rev-bar-count">{counts[n]}</span>
                   </li>
                 );
               })}
             </ul>
+
+            {filter && (
+              <button
+                type="button"
+                className="rev-reset"
+                onClick={() => {
+                  setFilter(null);
+                  setActive(0);
+                }}
+              >
+                Showing {filter}★ reviews · Show all
+              </button>
+            )}
+
+            <WriteReview productName={productName} onSubmit={addReview} />
           </aside>
 
           <div className="rev-right">
+            {count === 0 && (
+              <p className="rev-empty">No reviews yet. Be the first to write one.</p>
+            )}
             <div
               className="rev-stack"
               role="button"
@@ -147,15 +215,19 @@ function Reviews({ productName = "Premium Sindoor" }) {
                     aria-hidden={pos === 0 ? undefined : "true"}
                   >
                     <div className="rev-card-top">
-                      <span className="rev-avatar">{r.name.charAt(0)}</span>
+                      <span className="rev-avatar">
+                        {(r.name || "?").charAt(0).toUpperCase()}
+                      </span>
                       <div className="rev-who">
                         <strong>{r.name}</strong>
                         <span className="rev-verified">
                           <BadgeCheck size={13} />
-                          Verified buyer · {r.city}
+                          {[r.preview ? "Preview review" : "Verified buyer", r.city]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                       </div>
-                      <Stars value={r.stars} size={13} />
+                      <Stars value={ratingOf(r)} size={13} />
                     </div>
 
                     <p
@@ -163,7 +235,7 @@ function Reviews({ productName = "Premium Sindoor" }) {
                         photos.length ? "rev-text--short" : ""
                       }`}
                     >
-                      {r.text}
+                      {r.comment ?? r.text}
                     </p>
 
                     {photos.length > 0 && (
@@ -201,7 +273,7 @@ function Reviews({ productName = "Premium Sindoor" }) {
                 Tap the card for next
               </span>
               <div className="rev-dots" aria-hidden="true">
-                {items.map((r, i) => (
+                {items.slice(0, 12).map((r, i) => (
                   <span
                     key={r.id}
                     className={`rev-dot ${i === active ? "rev-dot--on" : ""}`}
