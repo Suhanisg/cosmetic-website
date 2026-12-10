@@ -1469,3 +1469,28 @@
     max-width: 140px;
   }
 }
+.gal-hero {
+  aspect-ratio: var(--gal-ratio, 1 / 1);
+  transition: aspect-ratio 0.25s ease;
+}
+.gal-img {
+  object-fit: cover;
+  background: var(--card);
+}
+.gal-thumb img {
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .gal-hero {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: var(--gal-ratio, 1 / 1);
+    max-height: clamp(380px, calc(100vh - 215px), 620px);
+  }
+  .gal-img {
+    object-fit: cover;
+    background: var(--card);
+  }
+}

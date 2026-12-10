@@ -7,7 +7,7 @@ import "./ProductForm.css";
 const EMPTY = {
   name: "", slug: "", category: "", tag: "", badge: "", subtitle: "",
   cardNote: "", deliveryNote: "", price: "", mrp: "", stockQty: 0,
-  sizes: [], shades: [], images: [], highlights: "",
+  sizes: [], shades: [], images: [], imageAdjust: [], highlights: "",
   offer: { text: "", code: "" }, isActive: true,
 };
 
@@ -27,8 +27,22 @@ const slugify = (text) =>
 
 const toNumber = (v) => (v === "" || v == null ? null : Number(v));
 
-function Photos({ images, onChange, onError }) {
+const DEFAULT_ADJ = { fit: "cover", x: 50, y: 50 };
+const clamp100 = (n) => Math.min(100, Math.max(0, Number(n) || 0));
+
+const cleanAdjust = (list, urls) =>
+  (list || [])
+    .filter((a) => urls.includes(a.src))
+    .map((a) => ({
+      src: a.src,
+      fit: a.fit === "contain" ? "contain" : "cover",
+      x: clamp100(a.x ?? 50),
+      y: clamp100(a.y ?? 50),
+    }));
+
+function Photos({ images, adjust, onChange, onAdjust, onError }) {
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState("");
 
   const upload = async (e) => {
     const files = [...e.target.files];
@@ -48,32 +62,121 @@ function Photos({ images, onChange, onError }) {
     }
   };
 
+  const get = (url) => ({ src: url, ...DEFAULT_ADJ, ...(adjust.find((a) => a.src === url) || {}) });
+
+  const patch = (url, change) =>
+    onAdjust((list) => [
+      ...list.filter((a) => a.src !== url),
+      { ...get(url), ...change },
+    ]);
+
+  const reset = (url) => onAdjust((list) => list.filter((a) => a.src !== url));
+
+  const remove = (url) => {
+    onChange((current) => current.filter((u) => u !== url));
+    onAdjust((list) => list.filter((a) => a.src !== url));
+    if (picked === url) setPicked("");
+  };
+
+  const cur = picked && images.includes(picked) ? get(picked) : null;
+
   return (
-    <div className="pfm-photos">
-      {images.map((url) => (
-        <div key={url} className="pfm-photo">
-          <img src={url} alt="" />
-          <button
-            type="button"
-            aria-label="Remove photo"
-            onClick={() => onChange((current) => current.filter((u) => u !== url))}
-          >
-            <X size={12} />
-          </button>
+    <>
+      <div className="pfm-photos">
+        {images.map((url) => (
+          <div key={url} className={`pfm-photo ${picked === url ? "pfm-photo--on" : ""}`}>
+            <img
+              src={url}
+              alt=""
+              role="button"
+              tabIndex={0}
+              onClick={() => setPicked((p) => (p === url ? "" : url))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setPicked((p) => (p === url ? "" : url));
+                }
+              }}
+            />
+            <button type="button" aria-label="Remove photo" onClick={() => remove(url)}>
+              <X size={12} />
+            </button>
+          </div>
+        ))}
+        <label className="pfm-upload">
+          {busy ? "Uploading..." : "+ Photos"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+            disabled={busy}
+            onChange={upload}
+          />
+        </label>
+      </div>
+
+      {images.length > 0 && !cur && <p className="pfm-hint">Tap a photo to adjust how it fits on the store.</p>}
+
+      {cur && (
+        <div className="pfm-adj">
+          <div className="pfm-adj-preview">
+            <img
+              src={cur.src}
+              alt=""
+              style={{
+                objectFit: cur.fit,
+                objectPosition: `${cur.x}% ${cur.y}%`,
+              }}
+            />
+          </div>
+          <div className="pfm-adj-ctrl">
+            <p className="pfm-adj-title">Adjust photo</p>
+            <div className="pfm-seg" role="group" aria-label="Photo fit">
+              <button
+                type="button"
+                className={cur.fit === "cover" ? "pfm-seg-on" : ""}
+                onClick={() => patch(cur.src, { fit: "cover" })}
+              >
+                Fill box
+              </button>
+              <button
+                type="button"
+                className={cur.fit === "contain" ? "pfm-seg-on" : ""}
+                onClick={() => patch(cur.src, { fit: "contain" })}
+              >
+                Show full photo
+              </button>
+            </div>
+            {cur.fit === "cover" && (
+              <>
+                <label>
+                  Left - Right
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={cur.x}
+                    onChange={(e) => patch(cur.src, { x: Number(e.target.value) })}
+                  />
+                </label>
+                <label>
+                  Top - Bottom
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={cur.y}
+                    onChange={(e) => patch(cur.src, { y: Number(e.target.value) })}
+                  />
+                </label>
+              </>
+            )}
+            <button type="button" onClick={() => reset(cur.src)}>Reset</button>
+          </div>
         </div>
-      ))}
-      <label className="pfm-upload">
-        {busy ? "Uploading..." : "+ Photos"}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          hidden
-          disabled={busy}
-          onChange={upload}
-        />
-      </label>
-    </div>
+      )}
+    </>
   );
 }
 
@@ -135,7 +238,12 @@ export default function ProductForm() {
         mrp: toNumber(s.mrp),
         stockQty: Number(s.stockQty) || 0,
       })),
-      shades: form.shades.map((s) => ({ ...s, id: s.id || slugify(s.name) })),
+      imageAdjust: cleanAdjust(form.imageAdjust, form.images),
+      shades: form.shades.map((s) => ({
+        ...s,
+        id: s.id || slugify(s.name),
+        imageAdjust: cleanAdjust(s.imageAdjust, s.images || []),
+      })),
       highlights: form.highlights.split("\n").map((h) => h.trim()).filter(Boolean),
     };
     if (form.shades.length) body.swatches = form.shades.map((s) => s.hex);
@@ -243,7 +351,9 @@ export default function ProductForm() {
             />
             <Photos
               images={s.images || []}
+              adjust={s.imageAdjust || []}
               onChange={(fn) => setRow("shades", i, "images", fn)}
+              onAdjust={(fn) => setRow("shades", i, "imageAdjust", fn)}
               onError={setError}
             />
           </div>
@@ -260,7 +370,9 @@ export default function ProductForm() {
         <h3>Product photos</h3>
         <Photos
           images={form.images}
+          adjust={form.imageAdjust || []}
           onChange={(fn) => setForm((f) => ({ ...f, images: fn(f.images) }))}
+          onAdjust={(fn) => setForm((f) => ({ ...f, imageAdjust: fn(f.imageAdjust || []) }))}
           onError={setError}
         />
       </section>

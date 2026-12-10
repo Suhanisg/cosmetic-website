@@ -12,6 +12,16 @@ const sizeSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const adjustSchema = new mongoose.Schema(
+  {
+    src: { type: String, required: true },
+    fit: { type: String, enum: ["cover", "contain"], default: "cover" },
+    x: { type: Number, min: 0, max: 100, default: 50 },
+    y: { type: Number, min: 0, max: 100, default: 50 },
+  },
+  { _id: false }
+);
+
 const shadeSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, trim: true },
@@ -20,6 +30,7 @@ const shadeSchema = new mongoose.Schema(
     hex: String,
     subtitle: String,
     images: [String],
+    imageAdjust: [adjustSchema],
     filter: { type: String, default: "none" },
   },
   { _id: false }
@@ -52,6 +63,7 @@ const productSchema = new mongoose.Schema(
     sizes: [sizeSchema],
     shades: [shadeSchema],
     images: [String],
+    imageAdjust: [adjustSchema],
     filter: { type: String, default: "none" },
     pack: [packSchema],
     includes: [includeSchema],

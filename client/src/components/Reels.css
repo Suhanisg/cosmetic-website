@@ -1,10 +1,19 @@
 .reel-section {
+  /* --per = ek baar me kitne cards dikhen (decimal = agla card jhalakta hai) */
+  --per: 2.3;
+  --reel-gap: 12px;
+  --reel-side: 0px; /* row ke dono taraf ka gap */
+  --reel-pad: 16px;
   padding: 28px 0 32px;
   background: var(--bg);
 }
+.reel-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
 .reel-head {
-  padding: 0 var(--lp-side, 20px);
-  margin-bottom: 16px;
+  padding: 0 calc(var(--reel-side) + var(--reel-pad));
+  margin-bottom: 14px;
 }
 .reel-eyebrow {
   font-size: 11px;
@@ -18,13 +27,20 @@
   color: var(--maroon);
 }
 
+/* ===== carousel ===== */
+.reel-wrap {
+  position: relative;
+  margin: 0 var(--reel-side);
+}
 .reel-row {
   display: flex;
-  gap: 14px;
+  gap: var(--reel-gap);
   overflow-x: auto;
-  margin: 0 var(--lp-side, 20px);
-  padding: 10px 0 14px;
+  padding: 12px var(--reel-pad);
+  scroll-padding-inline: var(--reel-pad);
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 .reel-row::-webkit-scrollbar {
   display: none;
@@ -32,17 +48,29 @@
 
 .reel-card {
   position: relative;
-  flex: 0 0 172px;
+  flex: 0 0 calc((100% - (var(--per) - 1) * var(--reel-gap)) / var(--per));
   aspect-ratio: 9 / 16;
   border: 1px dashed var(--gold);
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  scroll-snap-align: start;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
 }
 .reel-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 24px rgba(44, 33, 30, 0.14);
+}
+.reel-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+/* scroll ke dauran aadhe dikhne wale cards halke */
+.reel-card.is-edge {
+  opacity: 0.5;
+}
+.reel-card.is-edge:hover {
+  opacity: 0.85;
 }
 .reel-card--sand {
   background: var(--card);
@@ -63,6 +91,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  pointer-events: none;
 }
 .reel-card::after {
   content: "";
@@ -70,31 +100,26 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(44, 33, 30, 0) 65%,
-    rgba(44, 33, 30, 0.2) 100%
+    rgba(44, 33, 30, 0) 62%,
+    rgba(44, 33, 30, 0.35) 100%
   );
   pointer-events: none;
 }
-
-.reel-time {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--white);
-  font-size: 11px;
-  font-weight: 500;
+.reel-card--vid::after {
+  background: linear-gradient(
+    180deg,
+    rgba(44, 33, 30, 0) 50%,
+    rgba(44, 33, 30, 0.72) 100%
+  );
 }
+
 .reel-play {
   position: absolute;
   top: 50%;
   left: 50%;
   z-index: 2;
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--maroon);
@@ -104,45 +129,153 @@
   justify-content: center;
   box-shadow: 0 6px 16px rgba(110, 35, 49, 0.35);
   transition: transform 0.2s;
+  pointer-events: none;
 }
 .reel-card:hover .reel-play {
   transform: translate(-50%, -50%) scale(1.08);
 }
+
+/* card ke neeche: product thumb + naam + price */
 .reel-caption {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.reel-pthumb {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+.reel-ctext {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.reel-by {
-  font-size: 11px;
-  color: var(--text-soft);
-}
 .reel-name {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.25;
   color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .reel-card:has(.reel-poster) .reel-name,
-.reel-card:has(.reel-poster) .reel-by {
+.reel-card--vid .reel-name {
   color: var(--white);
 }
 
+.reel-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.reel-price b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.reel-price s {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.reel-caption .reel-price {
+  color: var(--white);
+}
+
+/* arrows: pehle aur aakhri card ke andar (SUGAR jaisa) */
+.reel-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(44, 33, 30, 0.06);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--maroon);
+  box-shadow: 0 4px 14px rgba(44, 33, 30, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.reel-arrow:hover {
+  background: #fff;
+  transform: translateY(-50%) scale(1.06);
+}
+.reel-arrow:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.reel-arrow--prev {
+  left: 14px;
+}
+.reel-arrow--next {
+  right: 14px;
+}
+@media (hover: none) {
+  .reel-arrow {
+    display: none;
+  }
+}
+
+/* dots */
+.reel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.reel-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--maroon) 25%, transparent);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.reel-dot.is-on {
+  background: var(--maroon);
+  transform: scale(1.2);
+}
+.reel-dot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .reel-foot {
-  padding: 8px var(--lp-side, 20px) 0;
+  padding: 10px calc(var(--reel-side) + var(--reel-pad)) 0;
   font-size: 12px;
   color: var(--text-soft);
 }
 
+/* ===== popup ===== */
 .reel-modal {
+  --box-h: min(86vh, 640px);
+  --stage-w: calc(var(--box-h) * 9 / 16);
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: #140b0a;
+  background: rgba(20, 11, 10, 0.55);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,20 +285,30 @@
 }
 .reel-box {
   position: relative;
-  height: min(92vh, 780px);
-  aspect-ratio: 9 / 16;
+  display: grid;
+  grid-template-columns: var(--stage-w) minmax(0, 360px);
+  height: var(--box-h);
   max-width: 100%;
   border-radius: 20px;
   overflow: hidden;
-  background: #000;
+  background: var(--bg);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-  animation: reel-zoom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: reel-zoom 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* left: video */
+.reel-stage {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #000;
 }
 .reel-video {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+  cursor: pointer;
 }
 .reel-empty {
   width: 100%;
@@ -179,33 +322,244 @@
   color: var(--maroon);
   font-size: 14px;
 }
-.reel-box-title {
+
+/* pause + mute: video ke neeche-dayein */
+.reel-box-tools {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  padding: 14px 16px 28px;
+  right: 12px;
+  bottom: 16px;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.55),
-    rgba(0, 0, 0, 0)
-  );
-  color: var(--white);
-  font-size: 14px;
-  pointer-events: none;
+  gap: 12px;
 }
-.reel-box-title span {
-  font-size: 11px;
-  opacity: 0.8;
+.reel-tool {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(60, 60, 60, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.reel-tool:hover {
+  background: rgba(60, 60, 60, 0.85);
+}
+.reel-tool:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
+/* right: product panel */
+.reel-panel {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 20px 18px;
+  background: var(--bg);
+  color: var(--text);
+  scrollbar-width: none; /* scrollbar chhupa diya, scroll phir bhi chalta hai */
+}
+.reel-panel::-webkit-scrollbar {
+  display: none;
+}
+.reel-phead {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.reel-pimg {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--card);
+}
+.reel-pinfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.reel-pname {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--maroon);
+}
+.reel-psize {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.reel-price--lg b {
+  font-size: 18px;
+  color: var(--maroon);
+}
+.reel-price--lg s {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.reel-group {
+  margin-top: 14px;
+}
+.reel-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.reel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--maroon);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--maroon);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.reel-pill:hover {
+  background: var(--blush);
+}
+.reel-pill.is-on {
+  background: var(--maroon);
+  color: var(--white);
+}
+.reel-pill.is-out {
+  border-color: color-mix(in srgb, var(--maroon) 35%, transparent);
+  color: var(--text-soft);
+  text-decoration: line-through;
+  background: transparent;
+  cursor: not-allowed;
+}
+.reel-pill:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.reel-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 1px rgba(44, 33, 30, 0.2);
+}
+.reel-pill.is-out .reel-swatch {
+  opacity: 0.4;
+}
+
+.reel-buy {
+  display: flex;
+  margin-top: 16px;
+}
+.reel-cart {
+  flex: 1;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--maroon);
+  color: var(--white);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.1s;
+}
+.reel-cart:hover {
+  filter: brightness(1.12);
+}
+.reel-cart:active {
+  transform: scale(0.99);
+}
+.reel-cart:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+}
+.reel-cart:focus-visible,
+.reel-acc-head:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.reel-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.reel-acc {
+  margin-top: 14px;
+}
+.reel-acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.reel-desc {
+  padding: 16px 6px 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.reel-desc p + ul,
+.reel-desc ul + ul {
+  margin-top: 12px;
+}
+.reel-desc ul {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reel-sub {
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+/* counter + close + nav (page ke kinaron par) */
+.reel-counter {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  z-index: 2;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  pointer-events: none;
+}
 .reel-close,
 .reel-nav {
-  position: absolute;
-  width: 42px;
-  height: 42px;
+  position: fixed;
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.16);
@@ -213,35 +567,47 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
   transition: background 0.2s;
 }
-.reel-close:hover,
-.reel-nav:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
 .reel-close {
-  top: 16px;
+  top: 14px;
   right: 16px;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
 }
 .reel-nav {
   top: 50%;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
   transform: translateY(-50%);
 }
+.reel-close:hover,
+.reel-nav:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+.reel-close:focus-visible,
+.reel-nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 .reel-nav--prev {
-  left: 8px;
+  left: 20px;
 }
 .reel-nav--next {
-  right: 8px;
+  right: 20px;
 }
 
 @keyframes reel-zoom {
   from {
     opacity: 0;
-    transform: scale(0.8);
+    transform: translate(var(--ox, 0), var(--oy, 0)) scale(0.4);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 @keyframes reel-fade {
@@ -253,23 +619,121 @@
   }
 }
 
-@media (min-width: 768px) {
+/* toast: "added to cart" */
+.reel-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1200;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--maroon);
+  color: var(--white);
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  animation: reel-toast-in 0.25s ease;
+}
+@keyframes reel-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-box,
+  .reel-modal {
+    animation: none;
+  }
+  .reel-card,
+  .reel-arrow {
+    transition: none;
+  }
+}
+
+/* ===== screen size ke hisaab se cards ===== */
+@media (min-width: 600px) {
   .reel-section {
+    --per: 3.4;
+    --reel-pad: 20px;
+  }
+  .reel-title {
+    font-size: 32px;
+  }
+}
+@media (min-width: 900px) {
+  .reel-section {
+    --per: 4;
+    --reel-side: clamp(24px, 4vw, 52px);
+    --reel-pad: 0px;
     padding: 40px 0 44px;
+  }
+  .reel-head {
+    padding: 0 var(--reel-side);
+  }
+}
+@media (min-width: 1100px) {
+  .reel-section {
+    --per: 5; /* SUGAR jaisa 6 chahiye to yahan 6 kar do */
   }
   .reel-title {
     font-size: 34px;
   }
-  .reel-row {
-    gap: 18px;
+}
+
+/* ===== mobile popup: upar video, neeche product ===== */
+@media (max-width: 767px) {
+  .reel-modal {
+    padding: 56px 0 0;
+    align-items: flex-end;
   }
-  .reel-card {
-    flex: 0 0 210px;
+  .reel-box {
+    width: min(100%, 460px);
+    height: min(94vh, 780px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 46% minmax(0, 1fr);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .reel-panel {
+    padding: 18px 16px 24px;
+  }
+  .reel-counter {
+    top: 18px;
+    left: 16px;
+  }
+  .reel-close {
+    top: 8px;
+    right: 10px;
+  }
+  .reel-nav {
+    top: 30%;
+    width: 36px;
+    height: 36px;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .reel-nav svg {
+    width: 20px;
+    height: 20px;
   }
   .reel-nav--prev {
-    left: calc(50% - 300px);
+    left: 8px;
   }
   .reel-nav--next {
-    right: calc(50% - 300px);
+    right: 8px;
+  }
+  .reel-tool {
+    width: 40px;
+    height: 40px;
   }
 }

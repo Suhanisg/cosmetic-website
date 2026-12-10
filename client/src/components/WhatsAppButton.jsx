@@ -35,6 +35,7 @@ function WhatsAppButton({
   label = "Ask Beauty AI",
 }) {
   const [open, setOpen] = useState(false);
+  const [peek, setPeek] = useState(false);
   const rootRef = useRef(null);
   const digits = String(phone).replace(/\D/g, "").slice(-10);
 
@@ -63,6 +64,17 @@ function WhatsAppButton({
   const defaultMessage = productName
     ? `Hi! I need help choosing or knowing more about ${productName}.`
     : "Hi! I'd like some help with your cosmetic products.";
+
+  // page khulne ke thodi der baad label ek baar bahar aata hai, phir andar chala jata hai
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const on = setTimeout(() => setPeek(true), 1800);
+    const off = setTimeout(() => setPeek(false), 6500);
+    return () => {
+      clearTimeout(on);
+      clearTimeout(off);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -146,17 +158,21 @@ function WhatsAppButton({
         </div>
       </div>
 
+      {/* side me chipka hua button: bahar cream pill, andar maroon pill */}
       <button
-        className={`wab ${open ? "wab--open" : ""}`}
+        className={`wab ${open ? "wab--open" : ""} ${
+          peek && !open ? "wab--peek" : ""
+        }`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Close chat help" : "Open chat help"}
       >
-        <span className="wab-dot" aria-hidden="true" />
-        <span className="wab-chip">
-          <ConciergeIcon />
+        <span className="wab-inner">
+          <span className="wab-chip">
+            <ConciergeIcon />
+          </span>
+          <span className="wab-text">{label}</span>
         </span>
-        <span className="wab-text">{label}</span>
       </button>
     </div>
   );

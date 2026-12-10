@@ -406,3 +406,8 @@
     animation-name: wrv-pop-out;
   }
 }
+
+.wrv-primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

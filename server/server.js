@@ -16,6 +16,10 @@ const { startTrackingSync } = require("./services/trackingSync");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const adminWishlistRoutes = require("./routes/adminWishlistRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
+const adminReviewRoutes = require("./routes/adminReviewRoutes");
+
+
 
 const app = express();
 
@@ -55,6 +59,9 @@ app.use("/api/admin/faqs", adminFaqRoutes);
 app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/admin/wishlist", adminWishlistRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/admin/reviews", adminReviewRoutes);
+
 
 // route na mile to
 app.use((_req, res) => {

@@ -8,7 +8,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { reviews } from "../data/reviews";
-import { addReview as pushReview, useAllReviews, useReviewStats, ratingOf } from "../data/reviewStore";
+import { useAllReviews, useReviewStats, ratingOf } from "../data/reviewStore";
 import WriteReview from "./WriteReview";
 import "./Reviews.css";
 
@@ -59,26 +59,6 @@ function Reviews({ productName = "Premium Sindoor" }) {
       setActive((a) => (a + 1) % count);
       setLeaving(false);
     }, 380);
-  };
-
-  const addReview = (r) => {
-    pushReview({
-      id: r.id,
-      name: r.name,
-      city: r.city,
-      product: r.product,
-      productName: String(r.product || "").split(/\s[-·]\s/)[0].trim(),
-      rating: r.rating,
-      stars: r.rating,
-      comment: r.text,
-      text: r.text,
-      photos: r.photos || [],
-      createdAt: new Date().toISOString(),
-      preview: true,
-    });
-    setFilter(null);
-    setLeaving(false);
-    setActive(0);
   };
 
   const closeBox = () => setLightbox(null);
@@ -177,7 +157,7 @@ function Reviews({ productName = "Premium Sindoor" }) {
               </button>
             )}
 
-            <WriteReview productName={productName} onSubmit={addReview} />
+            <WriteReview productName={productName} />
           </aside>
 
           <div className="rev-right">
@@ -222,7 +202,7 @@ function Reviews({ productName = "Premium Sindoor" }) {
                         <strong>{r.name}</strong>
                         <span className="rev-verified">
                           <BadgeCheck size={13} />
-                          {[r.preview ? "Preview review" : "Verified buyer", r.city]
+                          {["Verified buyer", r.city]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>

@@ -1,19 +1,30 @@
 .ord-page { max-width: 1100px; margin: 0 auto; padding: 32px; }
-.ord-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
-.ord-page select, .ord-page input { padding: 9px 12px; border: 1px solid #e3d3cb; border-radius: 10px; background: #fff; font: inherit; }
+.ord-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.ord-page select, .ord-page input { min-width: 0; padding: 9px 12px; border: 1px solid #e3d3cb; border-radius: 10px; background: #fff; font: inherit; }
 .ord-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .ord-card { display: grid; gap: 12px; padding: 18px; background: #fff; border: 1px solid #eee0d8; border-radius: 16px; }
 .ord-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .ord-head small { display: block; color: #777; }
-.ord-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; font-size: 14px; }
-.ord-body p { margin: 0 0 4px; }
+.ord-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; font-size: 14px; }
+.ord-body p { margin: 0 0 4px; overflow-wrap: anywhere; }
 .ord-pay { margin: 0; font-weight: 600; color: #6e2331; font-size: 14px; }
 .ord-refund { margin: 0; font-size: 13px; color: #b3261e; }
 .ord-foot { display: flex; flex-wrap: wrap; gap: 8px; }
 .ord-foot input { flex: 1; min-width: 180px; }
-.ord-foot button, .ord-foot a { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 1px solid #e3d3cb; border-radius: 999px; background: #fff; color: #6e2331; font-size: 13px; text-decoration: none; cursor: pointer; }
+.ord-foot button, .ord-foot a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border: 1px solid #e3d3cb; border-radius: 999px; background: #fff; color: #6e2331; font-size: 13px; text-decoration: none; cursor: pointer; }
 .ord-status--delivered { color: #2f7a4d; }
 .ord-status--cancelled, .ord-status--returned { color: #b3261e; }
 .ord-error { color: #b3261e; }
 .ord-empty { padding: 50px; text-align: center; background: #fff; border-radius: 16px; }
-@media (max-width: 600px) { .ord-page { padding: 16px; } }
+@media (max-width: 600px) {
+  .ord-page { padding: 0; }
+  .ord-top { align-items: stretch; }
+  .ord-top > * { flex: 1 1 100%; }
+  .ord-page select, .ord-page input { min-height: 44px; font-size: 16px; }
+  .ord-card { padding: 14px; border-radius: 14px; }
+  .ord-body { font-size: 13.5px; }
+  .ord-foot { flex-direction: column; }
+  .ord-foot input { flex: none; width: 100%; min-width: 0; }
+  .ord-foot button, .ord-foot a { width: 100%; min-height: 44px; }
+  .ord-empty { padding: 36px 16px; }
+}

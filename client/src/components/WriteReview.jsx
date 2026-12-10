@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { Check, ImagePlus, PenLine, Star, X } from "lucide-react";
 import { products } from "../data/store";
+import { submitReview } from "../data/reviewApi";
 import "./WriteReview.css";
 
 const MAX_PHOTOS = 2;
@@ -40,7 +41,7 @@ function Stars({ value, onChange }) {
   );
 }
 
-function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
+function Modal({ defaultProduct, onClose: finishClose }) {
   const [closing, setClosing] = useState(false);
   const onClose = useCallback(() => setClosing(true), []);
   useEffect(() => {
@@ -57,6 +58,7 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
   const [photos, setPhotos] = useState([]);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const photosRef = useRef(photos);
   const keep = useRef(false);
 
@@ -81,7 +83,7 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
     const picked = files
       .filter((f) => f.type.startsWith("image/") && f.size <= MAX_MB * 1024 * 1024)
       .slice(0, room)
-      .map((f) => ({ id: `${f.name}-${f.size}-${Math.random()}`, url: URL.createObjectURL(f) }));
+      .map((f) => ({ id: `${f.name}-${f.size}-${Math.random()}`, url: URL.createObjectURL(f), file: f }));
     setErrors((er) => ({
       ...er,
       photos:
@@ -98,8 +100,9 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
     setPhotos((list) => list.filter((p) => p.id !== id));
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    if (sending) return;
     const er = {};
     if (form.name.trim().length < 2) er.name = "Please enter your name";
     if (!form.rating) er.rating = "Please select a star rating";
@@ -107,17 +110,24 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
     setErrors(er);
     if (Object.keys(er).length) return;
 
-    keep.current = true;
-    onSubmit({
-      id: `${Date.now()}`,
-      name: form.name.trim(),
-      city: form.city.trim(),
-      product: form.product,
-      rating: form.rating,
-      text: form.text.trim(),
-      photos: photos.map((p) => p.url),
-    });
-    setSent(true);
+    const body = new FormData();
+    body.append("name", form.name.trim());
+    body.append("city", form.city.trim());
+    body.append("product", form.product);
+    body.append("productName", form.product.split(/\s[-·]\s/)[0].trim());
+    body.append("rating", String(form.rating));
+    body.append("comment", form.text.trim());
+    photos.forEach((p) => body.append("photos", p.file));
+
+    setSending(true);
+    try {
+      await submitReview(body);
+      setSent(true);
+    } catch (err) {
+      setErrors({ form: err.message });
+    } finally {
+      setSending(false);
+    }
   };
 
   const again = () => {
@@ -141,7 +151,7 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
               <Check size={30} strokeWidth={2.4} />
             </span>
             <h3 id={`${uid}-title`}>Thank you!</h3>
-            <p>Your review has been captured for preview.</p>
+            <p>Your review has been sent for approval. It will appear on the page once our team approves it.</p>
             <div className="wrv-thanks-actions">
               <button className="wrv-primary" onClick={onClose}>
                 Done
@@ -236,8 +246,10 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
               {errors.photos && <span className="wrv-error">{errors.photos}</span>}
             </div>
 
-            <button type="submit" className="wrv-primary wrv-submit">
-              Submit review
+            {errors.form && <span className="wrv-error">{errors.form}</span>}
+
+            <button type="submit" className="wrv-primary wrv-submit" disabled={sending}>
+              {sending ? "Sending..." : "Submit review"}
             </button>
           </form>
         )}
@@ -246,7 +258,7 @@ function Modal({ defaultProduct, onClose: finishClose, onSubmit }) {
   );
 }
 
-export default function WriteReview({ productName, onSubmit }) {
+export default function WriteReview({ productName }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
@@ -259,7 +271,7 @@ export default function WriteReview({ productName, onSubmit }) {
 
       {open &&
         createPortal(
-          <Modal defaultProduct={productName} onClose={close} onSubmit={onSubmit} />,
+          <Modal defaultProduct={productName} onClose={close} />,
           document.body
         )}
     </div>

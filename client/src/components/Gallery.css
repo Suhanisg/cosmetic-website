@@ -17,6 +17,9 @@
 }
 
 @media (min-width: 1024px) {
+  .gal-wrap--zoom {
+    z-index: 9999;
+  }
   .gal-hero {
     cursor: zoom-in;
   }
@@ -30,7 +33,13 @@
     border-radius: 20px;
     border: 1px solid var(--card);
     background: var(--bg);
-    box-shadow: 0 0 0 40px var(--bg), 0 20px 44px rgba(44, 33, 30, 0.22);
+    box-shadow:
+      40px 0 0 0 var(--bg),
+      0 40px 0 0 var(--bg),
+      0 -40px 0 0 var(--bg),
+      40px 40px 0 0 var(--bg),
+      40px -40px 0 0 var(--bg),
+      0 20px 44px rgba(44, 33, 30, 0.22);
     pointer-events: none;
   }
   .gal-zoom-img {

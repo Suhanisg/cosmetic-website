@@ -1,17 +1,35 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Gallery.css";
 
 const ZOOM = 2.4;
+const RATIO_MIN = 0.8;
+const RATIO_MAX = 1.4;
 
-function Pic({ slide, alt, imgRef }) {
+const clampRatio = (r) => Math.min(RATIO_MAX, Math.max(RATIO_MIN, r));
+
+const place = (im) => {
+  const p = im.pos || {};
+  const x = Number.isFinite(Number(p.x)) ? Number(p.x) : 50;
+  const y = Number.isFinite(Number(p.y)) ? Number(p.y) : 50;
+  return { x, y };
+};
+
+function Pic({ slide, alt, imgRef, onSize }) {
   if (slide.length === 1) {
+    const im = slide[0];
+    const { x, y } = place(im);
     return (
       <img
         ref={imgRef}
         className="gal-img"
-        src={slide[0].src}
+        src={im.src}
         alt={alt}
-        style={{ filter: slide[0].filter }}
+        onLoad={(e) => onSize && onSize(im.src, e.currentTarget)}
+        style={{
+          filter: im.filter,
+          objectFit: im.fit === "contain" ? "contain" : "cover",
+          objectPosition: `${x}% ${y}%`,
+        }}
       />
     );
   }
@@ -27,9 +45,28 @@ function Pic({ slide, alt, imgRef }) {
 function Gallery({ slides, alt }) {
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(null);
+  const [ratios, setRatios] = useState({});
   const wrapRef = useRef(null);
   const heroRef = useRef(null);
   const imgRef = useRef(null);
+
+  const current = slides[active] || slides[0];
+
+  const onSize = (src, img) => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const r = img.naturalWidth / img.naturalHeight;
+    setRatios((m) => (m[src] === r ? m : { ...m, [src]: r }));
+  };
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && current.length === 1) onSize(current[0].src, img);
+  }, [active, current]);
+
+  const heroRatio =
+    current.length === 1 && ratios[current[0].src]
+      ? clampRatio(ratios[current[0].src])
+      : 1;
 
   const canZoom = () =>
     window.matchMedia("(hover: hover) and (min-width: 1024px)").matches;
@@ -39,30 +76,43 @@ function Gallery({ slides, alt }) {
     const img = imgRef.current;
     if (slide.length !== 1 || !img || !img.naturalWidth || !canZoom()) return;
 
+    const im = slide[0];
+    const contain = im.fit === "contain";
     const hero = heroRef.current.getBoundingClientRect();
     const wrap = wrapRef.current.getBoundingClientRect();
     const rw = hero.width;
     const rh = hero.height;
     const nw = img.naturalWidth;
     const nh = img.naturalHeight;
-    const scale = Math.min(rw / nw, rh / nh);
+    const scale = contain ? Math.min(rw / nw, rh / nh) : Math.max(rw / nw, rh / nh);
     const dw = nw * scale;
     const dh = nh * scale;
-    const ox = (rw - dw) / 2;
-    const oy = (rh - dh) / 2;
+    const p = place(im);
+    const ox = (rw - dw) * (contain ? 0.5 : p.x / 100);
+    const oy = (rh - dh) * (contain ? 0.5 : p.y / 100);
+    const minX = Math.max(0, ox);
+    const maxX = Math.min(rw, ox + dw);
+    const minY = Math.max(0, oy);
+    const maxY = Math.min(rh, oy + dh);
     const pw = wrap.width;
     const ph = rh;
-    const z = Math.max(ZOOM, (pw / dw) * 1.3, (ph / dh) * 1.3);
+    const z = Math.max(
+      ZOOM,
+      (pw / dw) * 1.3,
+      (ph / dh) * 1.3,
+      (pw / (maxX - minX)) * 1.05,
+      (ph / (maxY - minY)) * 1.05
+    );
     const lw = pw / z;
     const lh = ph / z;
     const cx = e.clientX - hero.left;
     const cy = e.clientY - hero.top;
-    const lx = Math.min(Math.max(cx - lw / 2, ox), ox + dw - lw);
-    const ly = Math.min(Math.max(cy - lh / 2, oy), oy + dh - lh);
+    const lx = Math.min(Math.max(cx - lw / 2, minX), Math.max(minX, maxX - lw));
+    const ly = Math.min(Math.max(cy - lh / 2, minY), Math.max(minY, maxY - lh));
 
     setZoom({
-      src: slide[0].src,
-      filter: slide[0].filter,
+      src: im.src,
+      filter: im.filter,
       bw: dw * z,
       bh: dh * z,
       px: -(lx - ox) * z,
@@ -77,14 +127,15 @@ function Gallery({ slides, alt }) {
   };
 
   return (
-    <section className="gal-wrap" ref={wrapRef}>
+    <section className={`gal-wrap ${zoom ? "gal-wrap--zoom" : ""}`} ref={wrapRef}>
       <div
         className="gal-hero"
         ref={heroRef}
+        style={{ "--gal-ratio": heroRatio }}
         onMouseMove={onMove}
         onMouseLeave={() => setZoom(null)}
       >
-        <Pic slide={slides[active]} alt={alt} imgRef={imgRef} />
+        <Pic slide={current} alt={alt} imgRef={imgRef} onSize={onSize} />
         <div className="gal-sticker">
           100%
           <br />

@@ -1,104 +1,78 @@
 .wab-root {
   position: fixed;
-  right: 20px;
+  right: 0; /* screen ke kinare se chipka hua */
   bottom: 20px;
   z-index: 70;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
-    pointer-events: none;
+  pointer-events: none;
 }
 .wab-root--always,
 .wab-root--mobile {
   bottom: 88px;
 }
 
+/* ===== button: bahar cream pill (right side seedhi), andar maroon pill ===== */
 .wab {
   position: relative;
   display: inline-flex;
-    pointer-events: auto;
   align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border-radius: 999px;
-  background: linear-gradient(160deg, #7c2a3a, var(--maroon));
-  border: 1.5px solid var(--gold);
+  padding: 6px 10px 6px 6px;
+  pointer-events: auto;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: -4px 8px 22px rgba(110, 35, 49, 0.18),
+    0 2px 6px rgba(44, 33, 30, 0.12);
   color: var(--bg);
-  box-shadow: 0 10px 22px rgba(110, 35, 49, 0.3),
-    0 2px 6px rgba(44, 33, 30, 0.16);
-  transition: all 0.2s ease;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-.wab:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 16px 30px rgba(110, 35, 49, 0.34),
-    0 4px 10px rgba(44, 33, 30, 0.18);
 }
 .wab:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
-.wab--open {
-  transform: scale(0.96);
-}
 
+.wab-inner {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #7c2a3a, var(--maroon));
+  color: var(--bg);
+}
 .wab-chip {
-  width: 100%;
-  height: 100%;
+  width: 40px;
+  height: 40px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--bg) 85%, transparent);
+  background: linear-gradient(160deg, #7c2a3a, var(--maroon));
 }
 .wab-icon {
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 .wab-spark {
   fill: var(--gold-light);
 }
+
+/* label: mobile par nahi, desktop par hover / shuru me bahar aata hai */
 .wab-text {
   display: none;
 }
 
-.wab-dot {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  z-index: 2;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--gold);
-  border: 2px solid var(--bg);
-}
-.wab-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  opacity: 0;
-  animation: wab-ping 2.6s ease-out infinite;
-}
-@keyframes wab-ping {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.7;
-  }
-  70%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
 .wab-card {
   width: min(320px, calc(100vw - 40px));
+  margin-right: 16px;
   overflow: hidden;
   border-radius: 22px;
   background: var(--bg);
@@ -251,55 +225,51 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wab-dot::after {
-    animation: none;
-  }
-  .wab,
-  .wab-card {
+  .wab-card,
+  .wab-text {
     transition: none;
   }
 }
 
 @media (min-width: 768px) {
-  .wab-root {
-    right: 24px;
-    bottom: 24px;
-  }
-  .wab-root--always {
-    bottom: 88px;
-  }
-  .wab {
-    width: auto;
-    gap: 10px;
-    padding: 0 20px 0 7px;
-    background: rgba(251, 246, 240, 0.92);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border-color: color-mix(in srgb, var(--gold) 75%, transparent);
-    color: var(--maroon);
-  }
-  .wab .wab-chip {
-    width: 38px;
-    height: 38px;
-    flex: none;
-    background: linear-gradient(160deg, #7c2a3a, var(--maroon));
-    color: var(--bg);
-  }
-  .wab .wab-icon {
-    width: 24px;
-    height: 24px;
-  }
   .wab-text {
-    display: inline;
+    display: block;
+    max-width: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
     font-size: 13.5px;
     font-weight: 600;
     letter-spacing: 0.02em;
-    white-space: nowrap;
+    transition: max-width 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+      padding 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease 0.1s;
+  }
+  .wab--peek .wab-text,
+  .wab:focus-visible .wab-text {
+    max-width: 170px;
+    padding: 0 18px 0 10px;
+    opacity: 1;
+  }
+}
+@media (min-width: 768px) and (hover: hover) {
+  .wab:hover .wab-text {
+    max-width: 170px;
+    padding: 0 18px 0 10px;
+    opacity: 1;
   }
 }
 
 @media (min-width: 1024px) {
   .wab-root--mobile {
     bottom: 24px;
+  }
+}
+@media (min-width: 768px) {
+  .wab-root {
+    bottom: 24px;
+  }
+  .wab-root--always {
+    bottom: 88px;
   }
 }
