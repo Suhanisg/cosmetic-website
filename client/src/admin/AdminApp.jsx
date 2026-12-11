@@ -12,10 +12,11 @@ import Orders from "./pages/Orders";
 import Faqs from "./pages/Faqs";
 import Wishlist from "./pages/Wishlist";
 import AdminReviews from "./pages/AdminReviews"
+import AdminReels from "./pages/AdminReels";
 
 const SOON = [
   { path: "offers", title: "Offers", step: 6, text: "Create and manage coupon codes and special offers." },
-  { path: "reels", title: "Reels", step: 6, text: "Manage the reels shown in the See in Action section." },
+ 
 ];
 
 export default function AdminApp() {
@@ -36,6 +37,7 @@ export default function AdminApp() {
               <Route path="faq" element={<Faqs />} />
               <Route path="wishlist" element={<Wishlist />} />
               <Route path="reviews" element={<AdminReviews />} />
+              <Route path="reels" element={<AdminReels />} />
               {SOON.map((s) => (
                 <Route key={s.path} path={s.path} element={<ComingSoon {...s} />} />
               ))}

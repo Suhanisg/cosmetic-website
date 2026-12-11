@@ -1,5 +1,4 @@
 
-
 export const reels = {
   eyebrow: "SEE IT IN ACTION",
   title: "Watch how it goes on",

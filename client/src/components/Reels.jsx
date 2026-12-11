@@ -11,14 +11,21 @@ import {
   ExternalLink,
   Minus,
   Plus,
-  Check,
 } from "lucide-react";
-import { reels } from "../data/reels";
+import { useReelSection } from "../data/reelStore";
 import { getProduct, cardImages, cardPrice } from "../data/products";
 import "./Reels.css";
 
 const rupee = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
-const reelProduct = (item) => getProduct(item.productId || reels.productId);
+/* product nahi dikhana ho to reel me productId: "none" (ya noProduct: true) rakho */
+const reelProduct = (item, reels) => {
+  if (item.noProduct) return null;
+  const id = item.productId || reels.productId;
+  if (!id || id === "none") return null;
+  return getProduct(id) || null;
+};
+const isMobile = () =>
+  typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
 /* ---------- video ka pehla frame (thumbnail) ----------
    Ek time par sirf ek video load hota hai (queue), taaki page halka rahe. */
@@ -116,11 +123,11 @@ function Highlight({ text }) {
 }
 
 /* ---------- row ka card ---------- */
-function ReelThumb({ item, armed, onOpen }) {
+function ReelThumb({ item, reels, armed, onOpen }) {
   // armed = section screen ke paas aa gaya; usse pehle kuch load nahi hota
   const frame = useVideoFrame(item.src, !armed || !!item.poster);
   const pic = armed ? item.poster || frame : "";
-  const product = reelProduct(item);
+  const product = reelProduct(item, reels);
   const thumb = product ? cardImages(product)[0] : null;
   const pr = product ? cardPrice(product) : null;
 
@@ -166,6 +173,7 @@ function ReelThumb({ item, armed, onOpen }) {
 /* ---------- popup: left side video ---------- */
 function ReelPlayer({ item, muted, setMuted }) {
   const videoRef = useRef(null);
+  const barRef = useRef(null);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -193,6 +201,12 @@ function ReelPlayer({ item, muted, setMuted }) {
     else v.pause();
   };
 
+  const onTime = () => {
+    const v = videoRef.current;
+    if (!v || !barRef.current || !v.duration) return;
+    barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+  };
+
   return (
     <>
       <video
@@ -207,7 +221,12 @@ function ReelPlayer({ item, muted, setMuted }) {
         onClick={toggle}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
+        onTimeUpdate={onTime}
       />
+
+      <div className="reel-progress" aria-hidden="true">
+        <span ref={barRef} />
+      </div>
 
       <div className="reel-box-tools">
         <button
@@ -246,8 +265,40 @@ function ReelPlayer({ item, muted, setMuted }) {
   );
 }
 
-/* ---------- popup: right side product panel (products.js se) ---------- */
-function ReelProduct({ product, onAddToCart, onNotify }) {
+/* ---------- mobile: video ke neeche product ka chhota card + Shop Now ---------- */
+function ReelMini({ product, onOpen }) {
+  const thumb = cardImages(product)[0];
+  const pr = cardPrice(product);
+  return (
+    <div className="reel-mini">
+      <button
+        type="button"
+        className="reel-mini-card"
+        onClick={onOpen}
+        aria-label={`View ${product.name}`}
+      >
+        {thumb && (
+          <img
+            className="reel-mini-thumb"
+            src={thumb.src}
+            style={{ filter: thumb.filter || "none" }}
+            alt=""
+          />
+        )}
+        <span className="reel-mini-text">
+          <span className="reel-mini-name">{product.name}</span>
+          <Price price={pr.price} mrp={pr.mrp} />
+        </span>
+      </button>
+      <button type="button" className="reel-shop" onClick={onOpen}>
+        Shop Now
+      </button>
+    </div>
+  );
+}
+
+/* ---------- popup: right side product panel (desktop) / bottom sheet (mobile) ---------- */
+function ReelProduct({ product, onAddToCart, onNotify, onClose }) {
   const sizes = product.sizes || [];
   const shades = product.shades || [];
 
@@ -255,7 +306,8 @@ function ReelProduct({ product, onAddToCart, onNotify }) {
   const [shadeIdx, setShadeIdx] = useState(() =>
     Math.max(0, shades.findIndex((s) => s.inStock !== false))
   );
-  const [open, setOpen] = useState(false);
+  // mobile sheet me description pehle se khuli, desktop par band
+  const [open, setOpen] = useState(isMobile);
 
   const size = sizes[sizeIdx];
   const shade = shades[shadeIdx];
@@ -272,10 +324,7 @@ function ReelProduct({ product, onAddToCart, onNotify }) {
   const add = () => {
     if (soldOut) return;
     onAddToCart?.({ product, shade, size, price, mrp });
-    const label = [shade && shade.name, size && size.label]
-      .filter(Boolean)
-      .join(", ");
-    onNotify?.(`${product.name}${label ? ` (${label})` : ""} added to cart`);
+    onNotify?.("Added to bag");
   };
 
   const hasDesc =
@@ -292,6 +341,14 @@ function ReelProduct({ product, onAddToCart, onNotify }) {
           {meta && <span className="reel-psize">{meta}</span>}
           <Price price={price} mrp={mrp} className="reel-price--lg" />
         </div>
+        <button
+          type="button"
+          className="reel-sheet-x"
+          onClick={onClose}
+          aria-label="Close details"
+        >
+          <X size={18} />
+        </button>
       </div>
 
       {sizes.length > 0 && (
@@ -342,17 +399,6 @@ function ReelProduct({ product, onAddToCart, onNotify }) {
         </div>
       )}
 
-      <div className="reel-buy">
-        <button
-          type="button"
-          className="reel-cart"
-          onClick={add}
-          disabled={soldOut}
-        >
-          {soldOut ? "Out of stock" : "Add to Cart"}
-        </button>
-      </div>
-
       {(product.stock || product.deliveryNote) && (
         <p className="reel-note">
           {[product.stock, product.deliveryNote].filter(Boolean).join(" · ")}
@@ -398,11 +444,24 @@ function ReelProduct({ product, onAddToCart, onNotify }) {
           )}
         </div>
       )}
+
+      {/* DOM me sabse neeche: mobile par sheet ka sticky footer, desktop par CSS order se upar */}
+      <div className="reel-buy">
+        <button
+          type="button"
+          className="reel-cart"
+          onClick={add}
+          disabled={soldOut}
+        >
+          {soldOut ? "Out of stock" : "Add to Cart"}
+        </button>
+      </div>
     </aside>
   );
 }
 
-function Reels({ onAddToCart }) {
+function Reels({ onAddToCart, onViewBag }) {
+  const reels = useReelSection();
   const items = reels.items;
   const sectionRef = useRef(null);
   const rowRef = useRef(null);
@@ -416,10 +475,11 @@ function Reels({ onAddToCart }) {
   const [atEnd, setAtEnd] = useState(false);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
+  const [sheet, setSheet] = useState(false); // mobile: product bottom sheet khula hai?
   const [toast, setToast] = useState("");
   const toastTimer = useRef(0);
-  const current = openIndex === null ? null : items[openIndex];
-  const currentProduct = current ? reelProduct(current) : null;
+  const current = openIndex === null ? null : items[openIndex] || null;
+  const currentProduct = current ? reelProduct(current, reels) : null;
 
   const notify = (t) => {
     setToast(t);
@@ -431,6 +491,11 @@ function Reels({ onAddToCart }) {
   const close = () => setOpenIndex(null);
   const step = (d) =>
     setOpenIndex((i) => (i + d + items.length) % items.length);
+
+  // reel badle ya popup band ho to sheet band
+  useEffect(() => {
+    setSheet(false);
+  }, [openIndex]);
 
   /* section jab screen ke paas aaye (400px pehle) tabhi reels load karo */
   useEffect(() => {
@@ -451,7 +516,7 @@ function Reels({ onAddToCart }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [items.length > 0]);
 
   // rect = dabaye gaye card ki jagah, popup wahin se zoom hoga
   const openReel = (i, rect) => {
@@ -518,7 +583,7 @@ function Reels({ onAddToCart }) {
       window.removeEventListener("resize", onScroll);
       io.disconnect();
     };
-  }, [update]);
+  }, [update, items]);
 
   /* arrow: ek baar me utne cards jitne screen par dikh rahe hain */
   const scrollByPage = (dir) => {
@@ -544,7 +609,11 @@ function Reels({ onAddToCart }) {
   useEffect(() => {
     if (openIndex === null) return;
     const onKey = (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") {
+        // pehle sheet band, phir popup
+        if (sheet) setSheet(false);
+        else close();
+      }
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
     };
@@ -556,7 +625,7 @@ function Reels({ onAddToCart }) {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     };
-  }, [openIndex]);
+  }, [openIndex, sheet]);
 
   useEffect(() => {
     if (openIndex !== null) closeRef.current?.focus({ preventScroll: true });
@@ -572,6 +641,8 @@ function Reels({ onAddToCart }) {
     touchX.current = null;
     if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
   };
+
+  if (!items.length) return null;
 
   return (
     <section id="reels" className="reel-section" ref={sectionRef}>
@@ -608,6 +679,7 @@ function Reels({ onAddToCart }) {
               <ReelThumb
                 key={item.id}
                 item={item}
+                reels={reels}
                 armed={armed}
                 onOpen={(rect) => openReel(i, rect)}
               />
@@ -637,7 +709,9 @@ function Reels({ onAddToCart }) {
       {current &&
         createPortal(
           <div
-            className="reel-modal"
+            className={`reel-modal${sheet ? " is-sheet" : ""}${
+              currentProduct ? "" : " reel-modal--solo"
+            }`}
             onClick={close}
             role="dialog"
             aria-modal="true"
@@ -704,7 +778,18 @@ function Reels({ onAddToCart }) {
                     <p>Video coming soon</p>
                   </div>
                 )}
+
+                {currentProduct && (
+                  <ReelMini
+                    product={currentProduct}
+                    onOpen={() => setSheet(true)}
+                  />
+                )}
               </div>
+
+              {currentProduct && (
+                <div className="reel-sheet-bg" onClick={() => setSheet(false)} />
+              )}
 
               {currentProduct && (
                 <ReelProduct
@@ -712,6 +797,7 @@ function Reels({ onAddToCart }) {
                   product={currentProduct}
                   onAddToCart={onAddToCart}
                   onNotify={notify}
+                  onClose={() => setSheet(false)}
                 />
               )}
             </div>
@@ -722,8 +808,21 @@ function Reels({ onAddToCart }) {
       {toast &&
         createPortal(
           <div className="reel-toast" role="status">
-            <Check size={16} />
             <span>{toast}</span>
+            {onViewBag && (
+              <button
+                type="button"
+                className="reel-toast-link"
+                onClick={() => {
+                  clearTimeout(toastTimer.current);
+                  setToast("");
+                  setOpenIndex(null);
+                  onViewBag();
+                }}
+              >
+                View bag
+              </button>
+            )}
           </div>,
           document.body
         )}

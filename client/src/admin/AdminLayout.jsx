@@ -15,6 +15,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useAdminAuth } from "./AuthContext";
+import logo from "../assets/logo.PNG";
 
 // Naya section jodna ho to yahan ek line + AdminApp.jsx me ek entry
 const NAV = [
@@ -92,7 +93,7 @@ export default function AdminLayout() {
       >
         <div className="adm-brand">
           <div>
-            <span className="adm-brand-name">YOROMA</span>
+            <img className="adm-brand-logo" src={logo} alt="YOROMA" />
             <span className="adm-brand-sub">Admin Panel</span>
           </div>
           <button

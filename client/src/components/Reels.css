@@ -296,6 +296,14 @@
   animation: reel-zoom 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* sirf video (product ke bina): panel nahi, video thoda bada */
+.reel-modal--solo {
+  --box-h: min(90vh, 720px);
+}
+.reel-modal--solo .reel-box {
+  grid-template-columns: var(--stage-w);
+}
+
 /* left: video */
 .reel-stage {
   position: relative;
@@ -321,6 +329,28 @@
   background: var(--card);
   color: var(--maroon);
   font-size: 14px;
+}
+
+/* video ka timeline (upar) */
+.reel-progress {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+  pointer-events: none;
+}
+.reel-progress span {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.25s linear;
 }
 
 /* pause + mute: video ke neeche-dayein */
@@ -357,9 +387,18 @@
   outline-offset: 2px;
 }
 
+/* mobile wale pieces desktop par chhupe rehte hain */
+.reel-mini,
+.reel-sheet-bg,
+.reel-sheet-x {
+  display: none;
+}
+
 /* right: product panel */
 .reel-panel {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   padding: 18px 20px 18px;
   background: var(--bg);
@@ -368,6 +407,9 @@
 }
 .reel-panel::-webkit-scrollbar {
   display: none;
+}
+.reel-panel > * {
+  flex-shrink: 0;
 }
 .reel-phead {
   display: flex;
@@ -464,7 +506,9 @@
   opacity: 0.4;
 }
 
+/* desktop order: header, size, shade, Add to Cart, note, description */
 .reel-buy {
+  order: 1;
   display: flex;
   margin-top: 16px;
 }
@@ -502,12 +546,14 @@
   outline-offset: 2px;
 }
 .reel-note {
+  order: 2;
   margin-top: 8px;
   font-size: 12px;
   color: var(--text-soft);
 }
 
 .reel-acc {
+  order: 3;
   margin-top: 14px;
 }
 .reel-acc-head {
@@ -619,25 +665,38 @@
   }
 }
 
-/* toast: "added to cart" */
+/* toast: site ke baaki toast jaisa (dark pill, neeche beech me) */
 .reel-toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
+  bottom: 32px;
   z-index: 1200;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
   max-width: calc(100vw - 32px);
-  padding: 12px 18px;
-  border: 1px solid var(--gold);
+  padding: 14px 28px;
   border-radius: 999px;
-  background: var(--maroon);
-  color: var(--white);
-  font-size: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  background: var(--text, #2c211e);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px rgba(44, 33, 30, 0.28);
   animation: reel-toast-in 0.25s ease;
+}
+.reel-toast-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gold-light, #d9b98a);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reel-toast-link:hover {
+  text-decoration: underline;
 }
 @keyframes reel-toast-in {
   from {
@@ -656,7 +715,9 @@
     animation: none;
   }
   .reel-card,
-  .reel-arrow {
+  .reel-arrow,
+  .reel-panel,
+  .reel-sheet-bg {
     transition: none;
   }
 }
@@ -691,36 +752,66 @@
   }
 }
 
-/* ===== mobile popup: upar video, neeche product ===== */
+/* ===== MOBILE popup (SUGAR jaisa) =====
+   reel poori screen par, neeche product ka chhota card + Shop Now,
+   dabane par neeche se product sheet khulti hai */
 @media (max-width: 767px) {
   .reel-modal {
-    padding: 56px 0 0;
-    align-items: flex-end;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #000;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .reel-box {
-    width: min(100%, 460px);
-    height: min(94vh, 780px);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 46% minmax(0, 1fr);
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    background: #000;
   }
-  .reel-panel {
-    padding: 18px 16px 24px;
+  .reel-stage {
+    position: absolute;
+    inset: 0;
+    width: auto;
+  }
+
+  /* upar: timeline, counter, close */
+  .reel-progress {
+    top: calc(10px + env(safe-area-inset-top));
   }
   .reel-counter {
-    top: 18px;
-    left: 16px;
+    top: calc(22px + env(safe-area-inset-top));
+    left: 14px;
+    z-index: 4;
+    font-size: 13px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   }
   .reel-close {
-    top: 8px;
-    right: 10px;
+    top: calc(18px + env(safe-area-inset-top));
+    right: 12px;
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    background: rgba(0, 0, 0, 0.35);
   }
+  .reel-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* beech me: prev / next */
   .reel-nav {
-    top: 30%;
+    top: 42%;
+    z-index: 4;
     width: 36px;
     height: 36px;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.3);
   }
   .reel-nav svg {
     width: 20px;
@@ -732,8 +823,190 @@
   .reel-nav--next {
     right: 8px;
   }
+
+  /* pause / mute: product card ke upar, dayein */
+  .reel-box-tools {
+    right: 12px;
+    bottom: calc(152px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
   .reel-tool {
     width: 40px;
     height: 40px;
+  }
+
+  /* neeche: product ka chhota card + Shop Now */
+  .reel-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 4;
+  }
+  .reel-mini-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reel-mini-thumb {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--card);
+  }
+  .reel-mini-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .reel-mini-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--maroon);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reel-mini-card .reel-price {
+    color: var(--text);
+  }
+  .reel-shop {
+    height: 46px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: var(--maroon);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reel-shop:active {
+    filter: brightness(1.1);
+  }
+
+  /* sheet ke peeche ka andhera */
+  .reel-sheet-bg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .reel-modal.is-sheet .reel-sheet-bg {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* bottom sheet: header upar chipka, Add to Cart neeche chipka, beech me scroll */
+  .reel-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    max-height: 80vh;
+    max-height: 80dvh;
+    padding: 0;
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0.32s;
+  }
+  .reel-modal.is-sheet .reel-panel {
+    transform: none;
+    visibility: visible;
+  }
+  .reel-modal.is-sheet .reel-mini,
+  .reel-modal.is-sheet .reel-nav {
+    visibility: hidden;
+  }
+
+  .reel-phead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 16px 16px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  }
+  .reel-pimg {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+  }
+  .reel-pinfo {
+    flex: 1;
+  }
+  .reel-sheet-x {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-left: auto;
+    border: none;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .reel-group,
+  .reel-note,
+  .reel-acc {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .reel-note {
+    order: 0;
+  }
+  .reel-acc {
+    order: 0;
+  }
+
+  .reel-buy {
+    order: 9;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  }
+
+  /* product ke bina: pause / mute neeche hi, card ke bina */
+  .reel-modal--solo .reel-box-tools {
+    bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* toast neeche hi rahe, bas sheet ke Add to Cart button ke upar */
+  .reel-toast {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    padding: 12px 22px;
+    font-size: 14px;
   }
 }

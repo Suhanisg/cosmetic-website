@@ -798,3 +798,17 @@
 .adm-topbar {
   width: 100%;
 }
+.adm-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.adm-nav::-webkit-scrollbar {
+  display: none;
+}
+.adm-brand-logo {
+  display: block;
+  height: 38px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
