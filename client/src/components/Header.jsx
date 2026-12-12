@@ -1,10 +1,39 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Heart, ShoppingBag, Menu, X } from "lucide-react";
+import {
+  Heart,
+  ShoppingBag,
+  Menu,
+  X,
+  LayoutGrid,
+  PackageSearch,
+  CirclePlay,
+  HeartHandshake,
+  PackageQuestionMark,
+  BookUser,
+} from "lucide-react";
 import logo from "../assets/logo.PNG";
 import { site } from "../data/site";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
+
+const NAV_ICONS = {
+  product: LayoutGrid,
+  similar: PackageSearch,
+  reels: CirclePlay,
+  reviews: HeartHandshake,
+  faq: PackageQuestionMark,
+  contact: BookUser,
+};
+
+const NAV_ICONS_BY_LABEL = {
+  overview: LayoutGrid,
+  "explore more": PackageSearch,
+  "see in action": CirclePlay,
+  "happy buyers": HeartHandshake,
+  "help desk": PackageQuestionMark,
+  "reach us": BookUser,
+};
 
 function Header() {
   const { count: cartCount } = useCart();
@@ -112,7 +141,11 @@ function Header() {
           aria-controls="site-nav"
           onClick={() => setMenuOpen((o) => !o)}
         >
-          {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          {menuOpen ? (
+            <X size={24} strokeWidth={1.6} />
+          ) : (
+            <Menu size={24} strokeWidth={1.6} />
+          )}
         </button>
 
         <Link to="/" className="hdr-logo" aria-label="YOROMA home">
@@ -124,7 +157,12 @@ function Header() {
           className={`hdr-nav ${menuOpen ? "hdr-nav--open" : ""}`}
           aria-label="Main"
         >
-          {site.navLinks.map((l) => (
+          {site.navLinks.map((l) => {
+            const Icon =
+              NAV_ICONS[l.target] ||
+              NAV_ICONS_BY_LABEL[String(l.label).toLowerCase()] ||
+              null;
+            return (
             <a
               key={l.label}
               href={`/#${l.target}`}
@@ -133,9 +171,15 @@ function Header() {
               }`}
               onClick={(e) => goTo(e, l.target)}
             >
-              {l.label}
+              {Icon && (
+                <span className="hdr-nav-ico" aria-hidden="true">
+                  <Icon size={17} strokeWidth={1.6} />
+                </span>
+              )}
+              <span className="hdr-nav-text">{l.label}</span>
             </a>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="hdr-actions">

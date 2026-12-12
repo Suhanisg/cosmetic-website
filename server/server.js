@@ -20,6 +20,9 @@ const reviewRoutes = require("./routes/reviewRoutes");
 const adminReviewRoutes = require("./routes/adminReviewRoutes");
 const reelRoutes = require("./routes/reelRoutes");
 const adminReelRoutes = require("./routes/adminReelRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const adminCartRoutes = require("./routes/adminCartRoutes");
+
 
 
 
@@ -66,6 +69,8 @@ app.use("/api/reviews", reviewRoutes);
 app.use("/api/admin/reviews", adminReviewRoutes);
 app.use("/api/reels", reelRoutes);
 app.use("/api/admin/reels", adminReelRoutes);
+app.use("/api/carts", cartRoutes);
+app.use("/api/admin/carts", adminCartRoutes);
 
 
 // route na mile to

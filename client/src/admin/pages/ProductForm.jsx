@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { X } from "lucide-react";
+import { removeBackground } from "@imgly/background-removal";
 import { api } from "../api";
 import "./ProductForm.css";
 
@@ -27,7 +28,7 @@ const slugify = (text) =>
 
 const toNumber = (v) => (v === "" || v == null ? null : Number(v));
 
-const DEFAULT_ADJ = { fit: "cover", x: 50, y: 50 };
+const DEFAULT_ADJ = { fit: "contain", x: 50, y: 50 };
 const clamp100 = (n) => Math.min(100, Math.max(0, Number(n) || 0));
 
 const cleanAdjust = (list, urls) =>
@@ -35,14 +36,16 @@ const cleanAdjust = (list, urls) =>
     .filter((a) => urls.includes(a.src))
     .map((a) => ({
       src: a.src,
-      fit: a.fit === "contain" ? "contain" : "cover",
+      fit: "contain",
       x: clamp100(a.x ?? 50),
       y: clamp100(a.y ?? 50),
     }));
 
 function Photos({ images, adjust, onChange, onAdjust, onError }) {
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [picked, setPicked] = useState("");
+  const [undo, setUndo] = useState(null); // { from: purani url, to: nayi url }
 
   const upload = async (e) => {
     const files = [...e.target.files];
@@ -76,6 +79,36 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
     onChange((current) => current.filter((u) => u !== url));
     onAdjust((list) => list.filter((a) => a.src !== url));
     if (picked === url) setPicked("");
+  };
+
+  // photo ki jagah nayi photo, wahi position aur wahi adjust
+  const swap = (from, to) => {
+    onChange((current) => current.map((u) => (u === from ? to : u)));
+    onAdjust((list) => list.map((a) => (a.src === from ? { ...a, src: to } : a)));
+    setPicked(to);
+  };
+
+  const removeBg = async (url) => {
+    setRemoving(true);
+    onError("");
+    try {
+      const source = await (await fetch(url)).blob();
+      const cut = await removeBackground(source, { output: { format: "image/png" } });
+      const body = new FormData();
+      body.append("images", new File([cut], "no-bg.png", { type: "image/png" }));
+      const { urls } = await api("/uploads", { method: "POST", body });
+      swap(url, urls[0]);
+      setUndo({ from: url, to: urls[0] });
+    } catch (err) {
+      onError(err.message || "Could not remove the background");
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  const undoRemove = () => {
+    swap(undo.to, undo.from);
+    setUndo(null);
   };
 
   const cur = picked && images.includes(picked) ? get(picked) : null;
@@ -116,7 +149,7 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
         </label>
       </div>
 
-      {images.length > 0 && !cur && <p className="pfm-hint">Tap a photo to adjust how it fits on the store.</p>}
+      {images.length > 0 && !cur && <p className="pfm-hint">Tap a photo to adjust it.</p>}
 
       {cur && (
         <div className="pfm-adj">
@@ -124,54 +157,44 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
             <img
               src={cur.src}
               alt=""
-              style={{
-                objectFit: cur.fit,
-                objectPosition: `${cur.x}% ${cur.y}%`,
-              }}
+              style={{ objectFit: "contain", objectPosition: `${cur.x}% ${cur.y}%` }}
             />
           </div>
           <div className="pfm-adj-ctrl">
             <p className="pfm-adj-title">Adjust photo</p>
-            <div className="pfm-seg" role="group" aria-label="Photo fit">
-              <button
-                type="button"
-                className={cur.fit === "cover" ? "pfm-seg-on" : ""}
-                onClick={() => patch(cur.src, { fit: "cover" })}
-              >
-                Fill box
+
+            <div className="pfm-seg">
+              <button type="button" disabled={removing} onClick={() => removeBg(cur.src)}>
+                {removing ? "Removing background..." : "Remove background"}
               </button>
-              <button
-                type="button"
-                className={cur.fit === "contain" ? "pfm-seg-on" : ""}
-                onClick={() => patch(cur.src, { fit: "contain" })}
-              >
-                Show full photo
-              </button>
+              {undo && undo.to === cur.src && !removing && (
+                <button type="button" onClick={undoRemove}>Undo</button>
+              )}
             </div>
-            {cur.fit === "cover" && (
-              <>
-                <label>
-                  Left - Right
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={cur.x}
-                    onChange={(e) => patch(cur.src, { x: Number(e.target.value) })}
-                  />
-                </label>
-                <label>
-                  Top - Bottom
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={cur.y}
-                    onChange={(e) => patch(cur.src, { y: Number(e.target.value) })}
-                  />
-                </label>
-              </>
+            {removing && (
+              <p className="pfm-hint">First time can take a minute. Please keep this page open.</p>
             )}
+
+            <label>
+              Left - Right
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={cur.x}
+                onChange={(e) => patch(cur.src, { x: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              Up - Down
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={cur.y}
+                onChange={(e) => patch(cur.src, { y: Number(e.target.value) })}
+              />
+            </label>
             <button type="button" onClick={() => reset(cur.src)}>Reset</button>
           </div>
         </div>
@@ -349,6 +372,12 @@ export default function ProductForm() {
               value={s.subtitle || ""}
               onChange={(e) => setRow("shades", i, "subtitle", e.target.value)}
             />
+            <p className="pfm-sub">Photos for {s.name || "this shade"}</p>
+            {!(s.images || []).length && (
+              <p className="pfm-warn">
+                No photos yet. Add at least one photo for this shade.
+              </p>
+            )}
             <Photos
               images={s.images || []}
               adjust={s.imageAdjust || []}
@@ -366,16 +395,33 @@ export default function ProductForm() {
         </button>
       </section>
 
-      <section className="pfm-card">
-        <h3>Product photos</h3>
-        <Photos
-          images={form.images}
-          adjust={form.imageAdjust || []}
-          onChange={(fn) => setForm((f) => ({ ...f, images: fn(f.images) }))}
-          onAdjust={(fn) => setForm((f) => ({ ...f, imageAdjust: fn(f.imageAdjust || []) }))}
-          onError={setError}
-        />
-      </section>
+      {form.shades.length === 0 ? (
+        <section className="pfm-card">
+          <h3>Product photos</h3>
+          <Photos
+            images={form.images}
+            adjust={form.imageAdjust || []}
+            onChange={(fn) => setForm((f) => ({ ...f, images: fn(f.images) }))}
+            onAdjust={(fn) => setForm((f) => ({ ...f, imageAdjust: fn(f.imageAdjust || []) }))}
+            onError={setError}
+          />
+        </section>
+      ) : (
+        form.images.length > 0 && (
+          <section className="pfm-card">
+            <p className="pfm-hint">
+              {form.images.length} old common photo(s) are saved. They show only
+              for a shade that has no photos of its own.
+            </p>
+            <button
+              type="button"
+              onClick={() => setForm((f) => ({ ...f, images: [], imageAdjust: [] }))}
+            >
+              Remove old common photos
+            </button>
+          </section>
+        )
+      )}
 
       <section className="pfm-card">
         <label>

@@ -4,6 +4,7 @@ import Announcement from "../components/Announcement";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
 import BrandInfo from "../components/BrandInfo";
+import SaveCart from "../components/SaveCart";
 import Footer from "../components/Footer";
 import { useCart } from "../context/CartContext";
 import { describeLine } from "../utils/cartLines";
@@ -145,6 +146,15 @@ function CartPage() {
                   <Tag size={18} />
                   Buy now
                 </button>
+                <SaveCart
+                  items={lines.map((l) => ({
+                    productId: l.product.id,
+                    name: l.name,
+                    variant: l.variant,
+                    qty: l.qty,
+                    price: l.unitPrice,
+                  }))}
+                />
                 <Link to="/" className="crt-continue">
                   Continue shopping
                 </Link>

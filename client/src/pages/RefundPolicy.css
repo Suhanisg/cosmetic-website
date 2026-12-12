@@ -1,0 +1,301 @@
+.rfp-page .rfp-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 18px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text, #2d2424);
+}
+.rfp-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-soft, #6b5a55);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.rfp-back:hover {
+  color: var(--maroon, #6b242e);
+}
+
+.rfp-page .rfp-head {
+  display: block;
+  padding: 6px 0 4px;
+}
+.rfp-pill {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--gold, #c59b27) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold, #c59b27) 10%, transparent);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--maroon, #6b242e);
+}
+.rfp-title {
+  margin-top: 14px;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--maroon, #6b242e);
+}
+.rfp-intro {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-soft, #5a4a46);
+}
+
+.rfp-strip {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rfp-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  text-align: center;
+  background: var(--card, #f8efea);
+  border: 1px solid color-mix(in srgb, var(--card, #eadad6) 80%, #d9bfb8);
+  border-radius: 14px;
+}
+.rfp-chip-ico {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg, #fdf9f6);
+  color: var(--maroon, #6b242e);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold, #c59b27) 45%, transparent);
+}
+.rfp-chip b {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--maroon, #6b242e);
+}
+.rfp-chip small {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-soft, #6b5a55);
+}
+
+.rfp-page .rfp-card {
+  display: block;
+  box-sizing: border-box;
+  padding: 18px 16px;
+  background: color-mix(in srgb, var(--card, #f8efea) 65%, var(--bg, #fdf9f6));
+  border: 1px solid var(--card, #eadad6);
+  border-radius: 16px;
+}
+.rfp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.rfp-ico {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg, #fdf9f6);
+  color: var(--maroon, #6b242e);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold, #c59b27) 45%, transparent);
+}
+.rfp-card-head h2 {
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--maroon, #6b242e);
+}
+.rfp-sub {
+  margin: 14px 0 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--maroon, #6b242e);
+}
+.rfp-sub:first-of-type {
+  margin-top: 0;
+}
+.rfp-text {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.rfp-text strong,
+.rfp-list strong {
+  font-weight: 600;
+  color: var(--maroon, #6b242e);
+}
+.rfp-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rfp-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rfp-list li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold, #c59b27);
+}
+.rfp-note {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--text-soft, #6b5a55);
+}
+.rfp-tip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gold, #c59b27) 12%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--maroon, #6b242e);
+}
+.rfp-tip svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.rfp-page .rfp-help {
+  display: block;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 22px 18px;
+  text-align: center;
+  background: var(--card, #f8efea);
+  border: 1px solid color-mix(in srgb, var(--gold, #c59b27) 40%, transparent);
+  border-radius: 18px;
+}
+.rfp-help h2 {
+  font-size: 22px;
+  color: var(--maroon, #6b242e);
+}
+.rfp-help p {
+  max-width: 420px;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-soft, #5a4a46);
+}
+.rfp-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rfp-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-all;
+  transition: filter 0.2s, background 0.2s;
+}
+.rfp-btn--solid {
+  background: var(--maroon, #6b242e);
+  border: 1px solid var(--gold, #c59b27);
+  color: #fff;
+}
+.rfp-btn--solid:hover {
+  filter: brightness(1.12);
+}
+.rfp-btn--line {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--maroon, #6b242e) 35%, transparent);
+  color: var(--maroon, #6b242e);
+}
+.rfp-btn--line:hover {
+  background: var(--bg, #fdf9f6);
+}
+.rfp-back:focus-visible,
+.rfp-btn:focus-visible {
+  outline: 2px solid var(--gold, #c59b27);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .rfp-page .rfp-main {
+    padding: 28px 24px 72px;
+    gap: 16px;
+  }
+  .rfp-title {
+    font-size: 38px;
+  }
+  .rfp-intro {
+    font-size: 15.5px;
+  }
+  .rfp-chip {
+    padding: 16px 10px;
+  }
+  .rfp-chip b {
+    font-size: 14px;
+  }
+  .rfp-chip small {
+    font-size: 12px;
+  }
+  .rfp-page .rfp-card {
+    padding: 22px 24px;
+  }
+  .rfp-card-head h2 {
+    font-size: 20px;
+  }
+  .rfp-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .rfp-btn {
+    min-width: 220px;
+  }
+}
+@media (max-width: 360px) {
+  .rfp-chip b {
+    font-size: 11.5px;
+  }
+  .rfp-chip small {
+    display: none;
+  }
+}

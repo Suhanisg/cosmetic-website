@@ -3,7 +3,7 @@ export const footer = {
   links: [
     { label: "Privacy", to: "" },
     { label: "Terms", to: "" },
-    { label: "Refund policy", to: "/faq" },
+    { label: "Refund policy", to: "/refund-policy" },
     // { label: "Contact", to: "/faq" },
   ],
 };

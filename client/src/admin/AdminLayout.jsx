@@ -6,6 +6,7 @@ import {
   Tag,
   ClipboardList,
   Heart,
+  ShoppingBag,
   Star,
   Film,
   HelpCircle,
@@ -35,6 +36,7 @@ const NAV = [
     items: [
       { to: "orders", label: "Orders", icon: ClipboardList },
       { to: "wishlist", label: "Wishlist insights", icon: Heart },
+      { to: "carts", label: "Carts", icon: ShoppingBag },
     ],
   },
   {
@@ -53,6 +55,7 @@ const TITLES = {
   offers: "Offers",
   orders: "Orders",
   wishlist: "Wishlist insights",
+  carts: "Carts",
   reviews: "Reviews",
   reels: "Reels",
   faq: "FAQ",

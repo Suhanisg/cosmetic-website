@@ -1,0 +1,359 @@
+.acr-page {
+  width: 100%;
+  max-width: 980px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.acr-page > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.acr-state {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--a-soft);
+}
+.acr-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fbeaea;
+  color: var(--a-err, #b3261e);
+  font-size: 14px;
+}
+
+.acr-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.acr-stat {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid var(--a-line);
+  border-radius: 14px;
+}
+.acr-stat span {
+  font-size: 12.5px;
+  color: var(--a-soft);
+}
+.acr-stat b {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--a-maroon);
+}
+
+.acr-card {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--a-line);
+  border-radius: 16px;
+}
+.acr-card h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--a-maroon);
+}
+.acr-hint {
+  margin: 2px 0 14px;
+  font-size: 12.5px;
+  color: var(--a-soft);
+}
+.acr-empty {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--a-soft);
+}
+.acr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.acr-top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acr-top li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.acr-rank {
+  flex: 0 0 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--a-blush);
+  color: var(--a-maroon);
+  font-size: 12px;
+  font-weight: 700;
+}
+.acr-top-main {
+  flex: 1;
+  min-width: 0;
+}
+.acr-top-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.acr-top-row b {
+  font-weight: 600;
+  color: var(--a-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acr-top-row span {
+  flex: 0 0 auto;
+  color: var(--a-soft);
+}
+.acr-bar {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--a-blush);
+  overflow: hidden;
+}
+.acr-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--a-maroon);
+}
+
+.acr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.acr-tab {
+  padding: 7px 14px;
+  border: 1px solid var(--a-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--a-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acr-tab.is-on {
+  border-color: var(--a-maroon);
+  background: var(--a-maroon);
+  color: #fff;
+}
+
+.acr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acr-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--a-line);
+  border-radius: 14px;
+}
+.acr-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.acr-who b {
+  font-size: 15px;
+  color: var(--a-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acr-who span {
+  font-size: 13px;
+  color: var(--a-text);
+}
+.acr-who small {
+  font-size: 12px;
+  color: var(--a-soft);
+}
+.acr-cart {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acr-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--a-text);
+}
+.acr-items li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acr-more {
+  color: var(--a-soft);
+}
+.acr-cart strong {
+  font-size: 15px;
+  color: var(--a-maroon);
+}
+.acr-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.acr-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--a-blush);
+}
+.acr-seg-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--a-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acr-seg-btn.is-on {
+  background: #fff;
+  color: var(--a-maroon);
+  box-shadow: 0 1px 4px rgba(44, 33, 30, 0.15);
+}
+.acr-seg-btn--contacted.is-on {
+  background: #e3f2e1;
+  color: #1f7a34;
+}
+.acr-count {
+  min-width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #1f7a34;
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+}
+.acr-seg-btn:not(.is-on) .acr-count {
+  background: var(--a-soft);
+}
+.acr-buttons {
+  display: flex;
+  gap: 8px;
+}
+.acr-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--a-maroon);
+  border-radius: 10px;
+  background: var(--a-maroon);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acr-wa:hover {
+  filter: brightness(1.12);
+}
+.acr-del {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--a-err, #b3261e);
+  cursor: pointer;
+}
+.acr-del:hover {
+  background: var(--a-blush);
+}
+
+@media (max-width: 860px) {
+  .acr-lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .acr-actions {
+    align-items: stretch;
+  }
+  .acr-seg {
+    display: flex;
+  }
+  .acr-seg-btn {
+    flex: 1;
+  }
+  .acr-buttons {
+    width: 100%;
+  }
+  .acr-wa {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@media (max-width: 560px) {
+  .acr-stats {
+    gap: 8px;
+  }
+  .acr-stat {
+    padding: 12px;
+  }
+  .acr-stat b {
+    font-size: 22px;
+  }
+  .acr-card {
+    padding: 14px;
+  }
+  .acr-tabs {
+    width: 100%;
+  }
+  .acr-tab {
+    flex: 1;
+    padding: 7px 6px;
+  }
+}

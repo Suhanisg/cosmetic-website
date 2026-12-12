@@ -1,11 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import "./Gallery.css";
 
 const ZOOM = 2.4;
-const RATIO_MIN = 0.8;
-const RATIO_MAX = 1.4;
-
-const clampRatio = (r) => Math.min(RATIO_MAX, Math.max(RATIO_MIN, r));
 
 const place = (im) => {
   const p = im.pos || {};
@@ -14,7 +10,7 @@ const place = (im) => {
   return { x, y };
 };
 
-function Pic({ slide, alt, imgRef, onSize }) {
+function Pic({ slide, alt, imgRef }) {
   if (slide.length === 1) {
     const im = slide[0];
     const { x, y } = place(im);
@@ -24,10 +20,9 @@ function Pic({ slide, alt, imgRef, onSize }) {
         className="gal-img"
         src={im.src}
         alt={alt}
-        onLoad={(e) => onSize && onSize(im.src, e.currentTarget)}
         style={{
           filter: im.filter,
-          objectFit: im.fit === "contain" ? "contain" : "cover",
+          objectFit: "contain",
           objectPosition: `${x}% ${y}%`,
         }}
       />
@@ -42,31 +37,14 @@ function Pic({ slide, alt, imgRef, onSize }) {
   );
 }
 
-function Gallery({ slides, alt }) {
+function Gallery({ slides, alt, stickerAt = 0 }) {
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(null);
-  const [ratios, setRatios] = useState({});
   const wrapRef = useRef(null);
   const heroRef = useRef(null);
   const imgRef = useRef(null);
 
   const current = slides[active] || slides[0];
-
-  const onSize = (src, img) => {
-    if (!img.naturalWidth || !img.naturalHeight) return;
-    const r = img.naturalWidth / img.naturalHeight;
-    setRatios((m) => (m[src] === r ? m : { ...m, [src]: r }));
-  };
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && current.length === 1) onSize(current[0].src, img);
-  }, [active, current]);
-
-  const heroRatio =
-    current.length === 1 && ratios[current[0].src]
-      ? clampRatio(ratios[current[0].src])
-      : 1;
 
   const canZoom = () =>
     window.matchMedia("(hover: hover) and (min-width: 1024px)").matches;
@@ -77,19 +55,18 @@ function Gallery({ slides, alt }) {
     if (slide.length !== 1 || !img || !img.naturalWidth || !canZoom()) return;
 
     const im = slide[0];
-    const contain = im.fit === "contain";
     const hero = heroRef.current.getBoundingClientRect();
     const wrap = wrapRef.current.getBoundingClientRect();
     const rw = hero.width;
     const rh = hero.height;
     const nw = img.naturalWidth;
     const nh = img.naturalHeight;
-    const scale = contain ? Math.min(rw / nw, rh / nh) : Math.max(rw / nw, rh / nh);
+    const scale = Math.min(rw / nw, rh / nh); // poori photo, crop nahi
     const dw = nw * scale;
     const dh = nh * scale;
     const p = place(im);
-    const ox = (rw - dw) * (contain ? 0.5 : p.x / 100);
-    const oy = (rh - dh) * (contain ? 0.5 : p.y / 100);
+    const ox = (rw - dw) * (p.x / 100);
+    const oy = (rh - dh) * (p.y / 100);
     const minX = Math.max(0, ox);
     const maxX = Math.min(rw, ox + dw);
     const minY = Math.max(0, oy);
@@ -131,16 +108,17 @@ function Gallery({ slides, alt }) {
       <div
         className="gal-hero"
         ref={heroRef}
-        style={{ "--gal-ratio": heroRatio }}
         onMouseMove={onMove}
         onMouseLeave={() => setZoom(null)}
       >
-        <Pic slide={current} alt={alt} imgRef={imgRef} onSize={onSize} />
-        <div className="gal-sticker">
-          100%
-          <br />
-          NATURAL
-        </div>
+        <Pic slide={current} alt={alt} imgRef={imgRef} />
+        {stickerAt !== null && active === stickerAt && (
+          <div className="gal-sticker">
+            100%
+            <br />
+            NATURAL
+          </div>
+        )}
         {zoom && (
           <span
             className="gal-lens"

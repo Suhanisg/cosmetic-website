@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { getProduct } from "../data/store";
+import { trackAddToCart } from "../data/cartLeadApi";
 
 const CartContext = createContext(null);
 const STORE_KEY = "yoroma_cart";
@@ -29,7 +31,9 @@ export function CartProvider({ children }) {
     () => ({
       items,
       count: items.reduce((n, i) => n + i.qty, 0),
-      addItem: (item) =>
+      addItem: (item) => {
+        const product = getProduct(item.productId);
+        if (product) trackAddToCart(product, item.qty || 1);
         setItems((list) => {
           const key = makeKey(item);
           const add = item.qty || 1;
@@ -48,7 +52,8 @@ export function CartProvider({ children }) {
               qty: add,
             },
           ];
-        }),
+        });
+      },
       setQty: (key, qty) =>
         setItems((list) =>
           list.map((i) =>
