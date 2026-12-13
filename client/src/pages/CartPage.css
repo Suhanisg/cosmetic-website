@@ -305,3 +305,10 @@
     display: none;
   }
 }
+.crt-actions {
+  flex-wrap: wrap;
+}
+.crt-remove.crt-wish:hover,
+.crt-wish--on {
+  color: var(--maroon);
+}

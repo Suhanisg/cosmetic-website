@@ -1,26 +1,55 @@
 import { useEffect, useState } from "react";
-import { MessageCircle, RefreshCw } from "lucide-react";
+import { MessageCircle, RefreshCw, Truck } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import "./Orders.css";
 
-const STATUSES = ["confirmed", "packed", "shipped", "delivered", "cancelled", "returned"];
+const STATUSES = [
+  "confirmed",
+  "packed",
+  "shipped",
+  "in_transit",
+  "out_for_delivery",
+  "delivered",
+  "rto",
+  "cancelled",
+  "returned",
+];
+const LABELS = {
+  confirmed: "Confirmed",
+  packed: "Packed",
+  shipped: "Shipped",
+  in_transit: "In transit",
+  out_for_delivery: "Out for delivery",
+  delivered: "Delivered",
+  rto: "RTO (returning)",
+  cancelled: "Cancelled",
+  returned: "Returned",
+};
 const CLOSED = ["cancelled", "returned"];
 const ADVANCE = 50;
 const FILTERS = ["all", "ready", ...STATUSES];
 
-const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const label = (s) => LABELS[s] || s;
+const awbOf = (o) => o.awbNumber || o.trackingId || "";
+const stamp = (d) => new Date(d).toLocaleString("en-IN");
 
 const whatsappLink = (o) => {
-  const tracking = o.trackingId ? ` Delhivery tracking ID: ${o.trackingId}.` : "";
-  const text = `Hi ${o.address.name}, your YOROMA order ${o.orderNo} is now ${o.status}.${tracking}`;
+  const awb = awbOf(o);
+  const tracking = awb ? ` Delhivery tracking ID: ${awb}.` : "";
+  const text = `Hi ${o.address.name}, your YOROMA order ${o.orderNo} is now ${label(o.status).toLowerCase()}.${tracking}`;
   return `https://wa.me/91${o.address.phone}?text=${encodeURIComponent(text)}`;
 };
 
-function OrderCard({ order, onSave, onTrack }) {
-  const [tracking, setTracking] = useState(order.trackingId || "");
+function OrderCard({ order, onSave, onTrack, onShip }) {
+  const [awb, setAwb] = useState(awbOf(order));
+  const [weight, setWeight] = useState("");
+  const [shipping, setShipping] = useState(false);
   const a = order.address;
   const cod = order.method === "cod";
+  const hasAwb = Boolean(awbOf(order));
+  const ready = ["confirmed", "packed"].includes(order.status) && !hasAwb;
+  const history = [...(order.statusHistory || [])].reverse();
 
   const changeStatus = (e) => {
     const status = e.target.value;
@@ -30,12 +59,19 @@ function OrderCard({ order, onSave, onTrack }) {
     onSave(order, { status });
   };
 
+  const ship = async () => {
+    if (shipping) return;
+    setShipping(true);
+    await onShip(order, weight);
+    setShipping(false);
+  };
+
   return (
     <li className="ord-card">
       <div className="ord-head">
         <div>
           <strong>{order.orderNo}</strong>
-          <small>{new Date(order.createdAt).toLocaleString("en-IN")}</small>
+          <small>{stamp(order.createdAt)}</small>
         </div>
         <select
           className={`ord-status ord-status--${order.status}`}
@@ -74,6 +110,11 @@ function OrderCard({ order, onSave, onTrack }) {
           ? `COD · Total ₹${order.total} · Advance paid ₹${order.paidNow} · Collect ₹${order.payOnDelivery}`
           : `Paid online · ₹${order.paidNow}`}
       </p>
+      {order.couponCode && (
+  <p className="ord-pay">
+    Coupon {order.couponCode} · Subtotal ₹{order.subtotal} · Discount -₹{order.discountAmount}
+  </p>
+)}
 
       {order.status === "returned" && (
         <p className="ord-refund">
@@ -83,24 +124,82 @@ function OrderCard({ order, onSave, onTrack }) {
         </p>
       )}
 
+      {order.status === "rto" && (
+        <p className="ord-refund">
+          Delhivery is returning this parcel to {order.pickupLocation || "the warehouse"}. Mark it
+          Returned once it reaches you.
+        </p>
+      )}
+
+      {hasAwb && (
+        <div className="ord-ship-info">
+          <p>
+            <strong>AWB {awbOf(order)}</strong> · {order.courierName || "Delhivery"}
+            {order.pickupLocation ? ` · Pickup: ${order.pickupLocation}` : ""}
+          </p>
+          {order.estimatedDeliveryRange && order.estimatedDeliveryRange.label && (
+            <p>Expected delivery: {order.estimatedDeliveryRange.label}</p>
+          )}
+          {order.shippedAt && <p>Shipped: {stamp(order.shippedAt)}</p>}
+          {order.deliveredAt && <p>Delivered: {stamp(order.deliveredAt)}</p>}
+        </div>
+      )}
+
       {order.trackingStatus && (
         <p className="ord-track">
           Delhivery: {order.trackingStatus}
           {order.trackingLocation ? ` · ${order.trackingLocation}` : ""}
-          {order.trackingUpdatedAt
-            ? ` · updated ${new Date(order.trackingUpdatedAt).toLocaleString("en-IN")}`
-            : ""}
+          {order.trackingUpdatedAt ? ` · updated ${stamp(order.trackingUpdatedAt)}` : ""}
         </p>
       )}
 
+      {history.length > 0 && (
+        <details className="ord-hist">
+          <summary>Status history ({history.length})</summary>
+          <ol>
+            {history.map((h, i) => (
+              <li key={i}>
+                <span className={`ord-hist-dot ord-status--${h.status}`} />
+                <div>
+                  <strong>{label(h.status)}</strong>
+                  <small>
+                    {stamp(h.at)}
+                    {h.location ? ` · ${h.location}` : ""}
+                    {h.source ? ` · ${h.source}` : ""}
+                  </small>
+                  {h.note && <p>{h.note}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
       <div className="ord-foot">
+        {ready && (
+          <>
+            <input
+              className="ord-weight"
+              type="number"
+              inputMode="numeric"
+              min="10"
+              placeholder="Weight in grams (optional)"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+            />
+            <button className="ord-ship-btn" onClick={ship} disabled={shipping}>
+              <Truck size={15} />
+              {shipping ? "Creating shipment..." : "Ship via Delhivery"}
+            </button>
+          </>
+        )}
         <input
-          placeholder="Delhivery tracking ID"
-          value={tracking}
-          onChange={(e) => setTracking(e.target.value)}
+          placeholder="Delhivery AWB / tracking ID"
+          value={awb}
+          onChange={(e) => setAwb(e.target.value)}
         />
-        <button onClick={() => onSave(order, { trackingId: tracking })}>Save</button>
-        {order.trackingId && (
+        <button onClick={() => onSave(order, { awbNumber: awb })}>Save</button>
+        {hasAwb && (
           <button onClick={() => onTrack(order)}>
             <RefreshCw size={14} /> Refresh tracking
           </button>
@@ -128,11 +227,14 @@ export default function Orders() {
       .finally(() => setLoading(false));
   }, []);
 
+  const replace = (updated) =>
+    setOrders((list) => list.map((o) => (o._id === updated._id ? updated : o)));
+
   const save = async (order, body) => {
     setError("");
     try {
       const { order: updated } = await api(`/orders/${order._id}`, { method: "PATCH", body });
-      setOrders((list) => list.map((o) => (o._id === updated._id ? updated : o)));
+      replace(updated);
     } catch (e) {
       setError(e.message);
     }
@@ -142,7 +244,19 @@ export default function Orders() {
     setError("");
     try {
       const { order: updated } = await api(`/orders/${order._id}/track`, { method: "POST" });
-      setOrders((list) => list.map((o) => (o._id === updated._id ? updated : o)));
+      replace(updated);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const ship = async (order, weight) => {
+    if (!window.confirm(`Create a Delhivery shipment for ${order.orderNo}?`)) return;
+    setError("");
+    try {
+      const body = weight ? { weightGrams: Number(weight) } : {};
+      const { order: updated } = await api(`/orders/${order._id}/ship`, { method: "POST", body });
+      replace(updated);
     } catch (e) {
       setError(e.message);
     }
@@ -151,7 +265,7 @@ export default function Orders() {
   const shown = orders.filter((o) => {
     if (filter === "all") return true;
     if (filter === "ready") {
-      return ["confirmed", "packed"].includes(o.status) && !o.trackingId;
+      return ["confirmed", "packed"].includes(o.status) && !awbOf(o);
     }
     return o.status === filter;
   });
@@ -180,7 +294,7 @@ export default function Orders() {
       ) : (
         <ul className="ord-list">
           {shown.map((o) => (
-            <OrderCard key={o._id} order={o} onSave={save} onTrack={track} />
+            <OrderCard key={o._id} order={o} onSave={save} onTrack={track} onShip={ship} />
           ))}
         </ul>
       )}

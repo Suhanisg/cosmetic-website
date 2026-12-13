@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { loadProducts } from "../data/store";
+import PageLoader from "./PageLoader";
 import "./ProductsGate.css";
 
 function ProductsGate({ children }) {
@@ -19,20 +20,18 @@ function ProductsGate({ children }) {
 
   if (isAdmin || status === "ready") return children;
 
-  return (
-    <div className="pgt-screen">
-      {status === "error" ? (
-        <>
-          <p>Something went wrong while loading the store.</p>
-          <button className="pgt-retry" onClick={() => window.location.reload()}>
-            Try again
-          </button>
-        </>
-      ) : (
-        <p>Loading...</p>
-      )}
-    </div>
-  );
+  if (status === "error") {
+    return (
+      <div className="pgt-screen">
+        <p>Something went wrong while loading the store.</p>
+        <button className="pgt-retry" onClick={() => window.location.reload()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  return <PageLoader />;
 }
 
 export default ProductsGate;

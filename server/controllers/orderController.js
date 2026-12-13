@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const Razorpay = require("razorpay");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const { applyCoupon } = require("../utils/coupons");
 
 const COD_ADVANCE = 50;
 
@@ -32,7 +33,6 @@ const buildItems = async (list) => {
     throw bad("Your order is empty.");
   }
   const items = [];
-  const wanted = {};
 
   for (const line of list) {
     const qty = Number(line.qty);
@@ -47,11 +47,6 @@ const buildItems = async (list) => {
     if (hasSizes && !size) throw bad("Selected size is not available.");
 
     const shade = product.shades.find((s) => s.id === line.shadeId) || product.shades[0];
-    const key = `${product.slug}|${sizeIndex}`;
-    wanted[key] = (wanted[key] || 0) + qty;
-    if (wanted[key] > (size ? size.stockQty : product.stockQty)) {
-      throw bad(`${product.name} does not have enough stock.`);
-    }
 
     items.push({
       productId: product.slug,
@@ -66,22 +61,23 @@ const buildItems = async (list) => {
   return items;
 };
 
-const reduceStock = async (items) => {
-  for (const item of items) {
-    const product = await Product.findOne({ slug: item.productId });
-    if (!product) continue;
-    const field = product.sizes.length ? `sizes.${item.sizeIndex}.stockQty` : "stockQty";
-    await Product.updateOne({ _id: product._id }, { $inc: { [field]: -item.qty } });
-  }
-};
-
 exports.create = async (req, res) => {
-  const { method, address, items: list } = req.body || {};
+  const { method, address, items: list, couponCode } = req.body || {};
   if (!["online", "cod"].includes(method)) throw bad("Choose a payment method.");
 
   const cleanAddress = checkAddress(address);
   const items = await buildItems(list);
-  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  // client se sirf code lete hain, discount server khud nikalta hai
+  let coupon = null;
+  if (couponCode) {
+    coupon = await applyCoupon(couponCode, subtotal);
+    if (!coupon.valid) throw bad(coupon.message);
+  }
+
+  const discountAmount = coupon ? coupon.discountAmount : 0;
+  const total = subtotal - discountAmount;
   const paidNow = method === "cod" ? Math.min(COD_ADVANCE, total) : total;
   const orderNo = `YOR-${Date.now().toString(36).toUpperCase()}${crypto.randomInt(10, 99)}`;
 
@@ -100,10 +96,14 @@ exports.create = async (req, res) => {
     items,
     address: cleanAddress,
     method,
+    subtotal,
+    couponCode: coupon?.code,
+    discountAmount,
     total,
     paidNow,
     payOnDelivery: total - paidNow,
     razorpayOrderId: payment.id,
+    statusHistory: [{ status: "pending_payment", note: "Order placed", source: "system" }],
   });
 
   res.status(201).json({
@@ -132,13 +132,16 @@ exports.verify = async (req, res) => {
 
   let order = await Order.findOneAndUpdate(
     { razorpayOrderId: String(orderId), status: "pending_payment" },
-    { status: "confirmed", razorpayPaymentId: String(paymentId) },
+    {
+      $set: { status: "confirmed", razorpayPaymentId: String(paymentId) },
+      $push: {
+        statusHistory: { status: "confirmed", note: "Payment received", source: "system", at: new Date() },
+      },
+    },
     { returnDocument: "after" }
   );
 
-  if (order) {
-    await reduceStock(order.items);
-  } else {
+  if (!order) {
     order = await Order.findOne({ razorpayOrderId: String(orderId) });
   }
   if (!order) return res.status(404).json({ message: "Order not found." });

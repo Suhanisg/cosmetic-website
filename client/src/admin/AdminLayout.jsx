@@ -28,7 +28,7 @@ const NAV = [
     group: "Catalogue",
     items: [
       { to: "products", label: "Products", icon: Package },
-      { to: "offers", label: "Offers", icon: Tag },
+      { to: "offers", label: "Offers & Coupons", icon: Tag },
     ],
   },
   {
@@ -52,7 +52,7 @@ const NAV = [
 const TITLES = {
   dashboard: "Dashboard",
   products: "Products",
-  offers: "Offers",
+offers: "Offers & Coupons",  
   orders: "Orders",
   wishlist: "Wishlist insights",
   carts: "Carts",

@@ -866,3 +866,8 @@
   font-size: 14px;
   color: #b3261e;
 }
+
+.co-pay--off {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

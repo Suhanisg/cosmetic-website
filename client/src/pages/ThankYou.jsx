@@ -1,4 +1,6 @@
-import { Link, useLocation } from "react-router-dom";import {
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
   ArrowLeft,
   Check,
   MapPin,
@@ -13,6 +15,7 @@ import Footer from "../components/Footer";
 import { brand } from "../data/brand";
 import { loadLastOrder } from "../utils/checkout";
 import { checkout } from "../data/checkout";
+import useDeliveryCheck from "../data/useDeliveryCheck";
 import "./ThankYou.css";
 
 const day = (d) =>
@@ -35,6 +38,13 @@ function deliveryRange(placed) {
 function ThankYou() {
   const { state } = useLocation();
   const order = (state && state.order) || loadLastOrder();
+  const { status, data: etaData, run } = useDeliveryCheck();
+  const orderPin = order && order.address ? order.address.pincode : "";
+  const orderAt = order ? order.at : null;
+
+  useEffect(() => {
+    if (orderPin) run(orderPin, { orderedAt: orderAt });
+  }, [orderPin, orderAt, run]);
 
   if (!order) {
     return (
@@ -68,8 +78,9 @@ function ThankYou() {
           },
         ];
   const cod = order.method === "cod";
-  const range = deliveryRange(placed);
   const a = order.address || {};
+  const waiting = Boolean(a.pincode) && (status === "idle" || status === "loading");
+  const range = waiting ? "Calculating…" : etaData?.estimate?.label || deliveryRange(placed);
   const digits = String(brand.whatsapp || brand.phone)
     .replace(/\D/g, "")
     .slice(-10);
@@ -85,7 +96,7 @@ function ThankYou() {
       }),
       done: true,
     },
-    { label: "Packed", note: "Today" },
+    { label: "Packed", note: "Soon" },
     { label: "Shipped", note: "Soon" },
     { label: "Delivered", note: range },
   ];
@@ -112,8 +123,7 @@ function ThankYou() {
           <p className="ty-eyebrow">ORDER CONFIRMED</p>
           <h1 className="ty-title">Thank you!</h1>
           <p className="ty-sub">
-            Your order is being packed with care. We will keep you updated on
-            WhatsApp at every step.
+          Your order is being packed with care and will be handed over for dispatch soon.
           </p>
         </section>
 
@@ -136,7 +146,7 @@ function ThankYou() {
             </div>
             <div>
               <dt>Payment</dt>
-              <dd>{cod ? "Cash on delivery" : "Paid online"}</dd>
+              <dd>{cod ? "Partial COD" : "Paid online"}</dd>
             </div>
             <div>
               <dt>Estimated delivery</dt>
@@ -166,6 +176,12 @@ function ThankYou() {
               <span>Item total</span>
               <span>₹{order.subtotal}</span>
             </div>
+            {order.discountAmount > 0 && (
+  <div>
+    <span>Coupon ({order.couponCode})</span>
+    <span>− ₹{order.discountAmount}</span>
+  </div>
+)}
             <div>
               <span>Shipping</span>
               <span>Free</span>

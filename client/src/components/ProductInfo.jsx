@@ -10,13 +10,13 @@ import {
   Minus,
   Plus,
   Tag,
-  Truck,
   ShoppingBag,
   Link2,
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { saveCheckout } from "../utils/checkout";
 import { useReviewStats } from "../data/reviewStore";
+import DeliveryCheck from "./DeliveryCheck";
 
 function ProductInfo({
   product,
@@ -33,8 +33,6 @@ function ProductInfo({
   const { has, toggle } = useWishlist();
   const wished = has(product.id);
   const [qty, setQty] = useState(1);
-  const [pin, setPin] = useState("");
-  const [pinMsg, setPinMsg] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const shareRef = useRef(null);
 
@@ -136,14 +134,6 @@ function ProductInfo({
     });
   }
 };
-
-  const checkPin = () => {
-    setPinMsg(
-      /^\d{6}$/.test(pin)
-        ? "✓ Delivery available at this pincode"
-        : "Please enter a valid 6-digit pincode",
-    );
-  };
 
   return (
     <section className="pinfo-wrap">
@@ -364,22 +354,7 @@ function ProductInfo({
       </ul>
 
       {/* ===== CARD 5: delivery ===== */}
-      <div className="pinfo-delivery pinfo-card">
-        <Truck size={18} />
-        <span className="pinfo-delivery-title">Delivery</span>
-        <input
-          type="text"
-          inputMode="numeric"
-          maxLength={6}
-          placeholder="Enter Pincode"
-          value={pin}
-          onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-        />
-        <button className="pinfo-check" onClick={checkPin}>
-          Check
-        </button>
-        <p className="pinfo-delivery-note">{pinMsg || product.deliveryNote}</p>
-      </div>
+      <DeliveryCheck title="Delivery" />
     </section>
   );
 }

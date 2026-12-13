@@ -1588,3 +1588,20 @@
 .gal-thumb {
   background: color-mix(in srgb, var(--card) 30%, var(--bg));
 }
+
+/* Mobile main image fix */
+@media (max-width: 767px) {
+  .gal-hero {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+  margin: 0;            /* dono side 14px space */
+    border-radius: 14px
+  }
+  .gal-sticker {
+    top: 8px;
+    right: 10px;
+    width: 48px;
+    height: 48px;
+    font-size: 7.5px;
+  }
+}

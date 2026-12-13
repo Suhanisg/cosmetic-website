@@ -45,7 +45,7 @@ export async function payForOrder(details) {
             ...order,
             id: order.orderNo,
             at: order.createdAt,
-            subtotal: order.total,
+            subtotal: order.subtotal ?? order.total,
           });
         } catch (e) {
           reject(e);

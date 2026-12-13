@@ -1,19 +1,12 @@
 const express = require("express");
 const Order = require("../models/Order");
-const Product = require("../models/Product");
 const { protect } = require("../middleware/auth");
 const { syncOrder } = require("../services/trackingSync");
+const { ship } = require("../controllers/shipmentController");
+const { RANK, historyEntry, awbOf } = require("../utils/orderHelpers");
 
-const STATUSES = ["confirmed", "packed", "shipped", "delivered", "cancelled", "returned"];
-
-const restock = async (items) => {
-  for (const item of items) {
-    const product = await Product.findOne({ slug: item.productId });
-    if (!product) continue;
-    const field = product.sizes.length ? `sizes.${item.sizeIndex}.stockQty` : "stockQty";
-    await Product.updateOne({ _id: product._id }, { $inc: { [field]: item.qty } });
-  }
-};
+const STATUSES = Order.STATUSES.filter((s) => s !== "pending_payment");
+const CLOSED = ["cancelled", "returned"];
 
 const router = express.Router();
 
@@ -32,49 +25,63 @@ router.patch("/:id", async (req, res) => {
     return res.status(404).json({ message: "Order not found" });
   }
 
-  const { status, trackingId } = req.body || {};
-  const changes = {};
+  const body = req.body || {};
+  const awbInput = body.awbNumber !== undefined ? body.awbNumber : body.trackingId;
+  const set = {};
+  const events = [];
 
-  if (trackingId !== undefined) {
-    const clean = String(trackingId).trim();
-    if (clean !== (order.trackingId || "")) {
-      changes.trackingId = clean;
-      changes.trackingStatus = "";
-      changes.trackingLocation = "";
+  if (awbInput !== undefined) {
+    const clean = String(awbInput).trim();
+    if (clean !== awbOf(order)) {
+      set.awbNumber = clean;
+      set.trackingId = "";
+      set.trackingStatus = "";
+      set.trackingLocation = "";
+      if (clean && !order.courierName) set.courierName = "Delhivery";
+      events.push(historyEntry(order.status, clean ? `AWB ${clean} added manually` : "AWB removed", "admin"));
     }
   }
 
-  if (status !== undefined && status !== order.status) {
-    if (!STATUSES.includes(status)) {
+  if (body.status !== undefined && body.status !== order.status) {
+    if (!STATUSES.includes(body.status)) {
       return res.status(400).json({ message: "Invalid status" });
     }
-    if (["cancelled", "returned"].includes(order.status)) {
+    if (CLOSED.includes(order.status)) {
       return res.status(400).json({ message: "This order is already closed." });
     }
-    changes.status = status;
+    set.status = body.status;
+    const now = new Date();
+    if (!order.shippedAt && (RANK[body.status] || body.status === "rto")) set.shippedAt = now;
+    if (body.status === "delivered") set.deliveredAt = now;
+    events.push(historyEntry(body.status, "Status changed by admin", "admin"));
   }
+
+  if (!Object.keys(set).length) return res.json({ order });
+
+  const update = { $set: set };
+  if (events.length) update.$push = { statusHistory: { $each: events } };
 
   const updated = await Order.findOneAndUpdate(
     { _id: order._id, status: order.status },
-    changes,
+    update,
     { returnDocument: "after" }
   );
   if (!updated) {
     return res.status(409).json({ message: "Order changed. Please refresh." });
   }
 
-  if (changes.status === "cancelled") await restock(updated.items);
-
   res.json({ order: updated });
 });
+
+router.post("/:id/ship", ship);
 
 router.post("/:id/track", async (req, res) => {
   const order = await Order.findById(req.params.id);
   if (!order || order.status === "pending_payment") {
     return res.status(404).json({ message: "Order not found" });
   }
-  if (!order.trackingId) {
-    return res.status(400).json({ message: "Add a tracking ID first." });
+  if (!awbOf(order)) {
+    return res.status(400).json({ message: "Add an AWB first." });
   }
   try {
     const updated = await syncOrder(order);

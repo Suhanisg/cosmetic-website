@@ -12,7 +12,8 @@ import WhatsAppButton from "./components/WhatsAppButton";
 import { getProduct } from "./data/store";
 import AdminApp from "./admin/AdminApp";
 import WishlistNudge from "./components/WishlistNudge";
-import RefundPolicy from "./pages/RefundPolicy";
+import RefundPolicy from "./pages/ShippingPolicy";
+import OfferBar from "./components/OfferBar";
 
 
 
@@ -71,6 +72,7 @@ function App() {
         <Route path="/refund-policy" element={<RefundPolicy />} />
 
       </Routes>
+      <OfferBar />
       <ChatButton />
       <WishlistNudge />
     </>

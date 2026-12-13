@@ -1,0 +1,262 @@
+.dlv-box {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--maroon, #7a2638) 14%, transparent);
+  border-radius: 16px;
+  background: var(--card, #fff);
+  color: var(--text, #2b1d1f);
+}
+
+.dlv-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dlv-head-ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--blush, #f6e7e4);
+  color: var(--maroon, #7a2638);
+}
+
+.dlv-head-text {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.dlv-form {
+  display: flex;
+  gap: 10px;
+}
+
+.dlv-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, var(--maroon, #7a2638) 22%, transparent);
+  border-radius: 12px;
+  background: var(--white, #fff);
+  color: var(--text-soft, #6b5a5c);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dlv-field:focus-within {
+  border-color: var(--maroon, #7a2638);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--maroon, #7a2638) 12%, transparent);
+}
+
+.dlv-field--bad {
+  border-color: #b3261e;
+}
+
+.dlv-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: var(--text, #2b1d1f);
+}
+
+.dlv-input::placeholder {
+  letter-spacing: 0;
+  color: var(--text-soft, #8a7a7c);
+  opacity: 0.8;
+}
+
+.dlv-btn {
+  min-width: 84px;
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--maroon, #7a2638);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.dlv-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.dlv-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.dlv-btn:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.dlv-static {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-soft, #6b5a5c);
+}
+
+.dlv-result {
+  margin-top: 14px;
+}
+
+.dlv-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--text-soft, #6b5a5c);
+}
+
+.dlv-msg--bad {
+  color: #b3261e;
+}
+
+.dlv-block {
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--blush, #f6e7e4) 55%, transparent);
+}
+
+.dlv-block--bad {
+  background: #fdf0ee;
+  color: #b3261e;
+}
+
+.dlv-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.dlv-eta-label {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft, #6b5a5c);
+}
+
+.dlv-eta {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--maroon, #7a2638);
+}
+
+.dlv-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-soft, #6b5a5c);
+}
+
+.dlv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dlv-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dlv-tag--ok {
+  background: #e3f2e1;
+  color: #1f7a34;
+}
+
+.dlv-tag--no {
+  background: #f1ebe9;
+  color: #7d6b6d;
+}
+
+.dlv-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft, #6b5a5c);
+}
+
+.dlv-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dlv-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: dlv-rot 0.7s linear infinite;
+}
+
+.dlv-spin--dark {
+  border-color: color-mix(in srgb, var(--maroon, #7a2638) 25%, transparent);
+  border-top-color: var(--maroon, #7a2638);
+}
+
+@keyframes dlv-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .dlv-box {
+    padding: 14px;
+  }
+  .dlv-eta {
+    font-size: 17px;
+  }
+  .dlv-btn {
+    min-width: 76px;
+    padding: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlv-spin {
+    animation-duration: 1.6s;
+  }
+}

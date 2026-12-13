@@ -23,6 +23,11 @@ const adminReelRoutes = require("./routes/adminReelRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const adminCartRoutes = require("./routes/adminCartRoutes");
 
+const pincodeRoutes = require("./routes/pincodeRoutes");
+const trackRoutes = require("./routes/trackRoutes");
+
+
+
 
 
 
@@ -72,6 +77,11 @@ app.use("/api/admin/reels", adminReelRoutes);
 app.use("/api/carts", cartRoutes);
 app.use("/api/admin/carts", adminCartRoutes);
 
+
+app.use("/api/delivery", pincodeRoutes);
+app.use("/api/track", trackRoutes);
+app.use("/api/coupons", require("./routes/couponRoutes"));
+app.use("/api/admin/coupons", require("./routes/adminCouponRoutes"));
 
 // route na mile to
 app.use((_req, res) => {

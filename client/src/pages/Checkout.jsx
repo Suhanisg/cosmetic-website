@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
@@ -19,8 +19,11 @@ import { describeLine } from "../utils/cartLines";
 import { useCart } from "../context/CartContext";
 import { payForOrder } from "../utils/payment";
 import RefundPolicy from "../components/RefundPolicy";
+import DeliveryCheck from "../components/DeliveryCheck";
 import { linkPhone } from "../utils/wishlistSync";
 import "./Checkout.css";
+import useCoupon from "../data/useCoupon";
+import CouponBox from "../components/CouponBox";
 
 const emptyForm = {
   name: "",
@@ -73,6 +76,20 @@ function Checkout() {
   const [errors, setErrors] = useState({});
   const [placing, setPlacing] = useState(false);
   const [payError, setPayError] = useState("");
+  const [delivery, setDelivery] = useState(null);
+
+  const pinNow = !editing && address ? address.pincode : "";
+  const delivInfo = delivery && delivery.pincode === pinNow ? delivery : null;
+  const codBlocked = delivInfo?.cod === false;
+  const noService = delivInfo?.serviceable === false;
+
+  useEffect(() => {
+    if (codBlocked && method === "cod") setMethod("online");
+  }, [codBlocked, method]);
+
+  // hook early return se pehle hona zaroori hai
+  const subtotal = baseLines.reduce((n, l) => n + l.unitPrice * (qtys[l.key] ?? l.qty), 0);
+  const coupon = useCoupon(subtotal);
 
   if (baseLines.length === 0) {
     return (
@@ -95,10 +112,9 @@ function Checkout() {
   const lines = baseLines.map((l) => ({ ...l, qty: qtys[l.key] ?? l.qty }));
   const itemCount = lines.reduce((n, l) => n + l.qty, 0);
   const itemTotal = lines.reduce((n, l) => n + l.unitMrp * l.qty, 0);
-  const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const discount = itemTotal - subtotal;
   const off = Math.round((discount / itemTotal) * 100);
-  const total = subtotal;
+  const total = subtotal - coupon.discount;
   const advance = Math.min(checkout.advance, total);
   const single = lines.length === 1 ? lines[0] : null;
   const itemLabel = single
@@ -125,6 +141,10 @@ function Checkout() {
 
   const placeOrder = async () => {
     if (placing) return;
+    if (noService) {
+      setPayError("Sorry, we do not deliver to this pincode yet. Please change your address.");
+      return;
+    }
     let addr = address;
 
     if (editing) {
@@ -142,7 +162,7 @@ function Checkout() {
       addr = form;
     }
 
-        setPlacing(true);
+    setPlacing(true);
     setPayError("");
 
     // number mila: is browser ki purani wishlist us number se jud jaye
@@ -152,6 +172,7 @@ function Checkout() {
       const order = await payForOrder({
         method,
         address: addr,
+        couponCode: coupon.discount > 0 ? coupon.code : undefined,
         items: lines.map((l) => ({
           productId: l.product.id,
           sizeIndex: l.sizeIndex,
@@ -164,13 +185,15 @@ function Checkout() {
       linkPhone(addr.phone, lines.map((l) => String(l.product.id))).catch(() => {});
 
       saveOrder(order);
+      coupon.remove();
       if (fromCart) clear();
       navigate("/thank-you", { state: { order } });
     } catch (e) {
       setPayError(e.message);
       setPlacing(false);
     }
-  }
+  };
+
   const payLabel = placing
     ? "Placing your order..."
     : method === "online"
@@ -181,7 +204,7 @@ function Checkout() {
     <button
       className="yo-btn yo-btn--primary co-pay-btn"
       onClick={placeOrder}
-      disabled={placing}
+      disabled={placing || coupon.pending}
     >
       <Lock size={17} />
       {payLabel}
@@ -267,6 +290,11 @@ function Checkout() {
                 <span className="co-product-price">₹{l.unitPrice * l.qty}</span>
               </div>
             ))}
+          </section>
+
+          <section className="co-card">
+            <h2 className="co-card-title">Have a promo code?</h2>
+            <CouponBox coupon={coupon} />
           </section>
 
           <section className="co-card co-address" ref={addressRef}>
@@ -390,6 +418,14 @@ function Checkout() {
             )}
           </section>
 
+          {address && !editing && (
+            <DeliveryCheck
+              pincode={address.pincode}
+              editable={false}
+              onResult={setDelivery}
+            />
+          )}
+
           <RefundPolicy method={method} total={total} />
 
           <section className="co-methods">
@@ -419,11 +455,16 @@ function Checkout() {
               </div>
             </label>
 
-            <label className={`co-pay ${method === "cod" ? "co-pay--on" : ""}`}>
+            <label
+              className={`co-pay ${method === "cod" ? "co-pay--on" : ""} ${
+                codBlocked ? "co-pay--off" : ""
+              }`}
+            >
               <input
                 className="co-sr"
                 type="radio"
                 name="pay"
+                disabled={codBlocked}
                 checked={method === "cod"}
                 onChange={() => setMethod("cod")}
               />
@@ -431,9 +472,15 @@ function Checkout() {
               <div className="co-pay-text">
                 <strong>Cash on delivery</strong>
                 <span>Pay in cash when your order arrives</span>
-                <span className="co-pay-split">
-                  ₹{advance} paid online now · ₹{total - advance} in cash on delivery
-                </span>
+                {codBlocked ? (
+                  <span className="co-pay-split">
+                    Not available for your pincode. Please pay online.
+                  </span>
+                ) : (
+                  <span className="co-pay-split">
+                    ₹{advance} paid online now · ₹{total - advance} in cash on delivery
+                  </span>
+                )}
               </div>
             </label>
           </section>
@@ -454,6 +501,12 @@ function Checkout() {
               <span>Shipping</span>
               <span>Free</span>
             </div>
+            {coupon.discount > 0 && (
+              <div className="co-row">
+                <span>Coupon ({coupon.code})</span>
+                <span className="co-minus">- ₹{coupon.discount}</span>
+              </div>
+            )}
             <div className="co-row co-row--total">
               <span>Total payable</span>
               <span>₹{total}</span>

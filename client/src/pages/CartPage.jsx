@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Minus, Plus, Trash2, ShoppingBag, Tag } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, Tag, Heart } from "lucide-react";
 import Announcement from "../components/Announcement";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
@@ -7,22 +7,29 @@ import BrandInfo from "../components/BrandInfo";
 import SaveCart from "../components/SaveCart";
 import Footer from "../components/Footer";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 import { describeLine } from "../utils/cartLines";
 import { checkout } from "../data/checkout";
 import { saveCheckout } from "../utils/checkout";
 import "./Landing.css";
 import "./CartPage.css";
+import useCoupon from "../data/useCoupon";
+import CouponBox from "../components/CouponBox";
 
 function CartPage() {
   const navigate = useNavigate();
   const { items, setQty, removeItem } = useCart();
+  const { items: wished, toggle } = useWishlist();
+  const isWished = (id) => wished.some((w) => String(w.id) === String(id));
 
   const lines = items.map(describeLine).filter(Boolean);
   const itemCount = lines.reduce((n, l) => n + l.qty, 0);
   const mrpTotal = lines.reduce((n, l) => n + l.unitMrp * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const discount = mrpTotal - subtotal;
-  const total = subtotal;
+  const coupon = useCoupon(subtotal);
+const total = subtotal - coupon.discount;
+  
 
   const goCheckout = () => {
     saveCheckout({
@@ -108,6 +115,24 @@ function CartPage() {
                           <Trash2 size={15} />
                           Remove
                         </button>
+                        <button
+                          className={`crt-remove crt-wish ${
+                            isWished(l.product.id) ? "crt-wish--on" : ""
+                          }`}
+                          onClick={() =>
+                            toggle(l.product.id, {
+                              name: l.product.name || l.name,
+                              price: l.unitPrice,
+                              image: l.pic.src,
+                            })
+                          }
+                        >
+                          <Heart
+                            size={15}
+                            fill={isWished(l.product.id) ? "currentColor" : "none"}
+                          />
+                          {isWished(l.product.id) ? "Wishlisted" : "Wishlist"}
+                        </button>
                       </div>
                     </div>
 
@@ -130,10 +155,17 @@ function CartPage() {
                   <span>Shipping</span>
                   <span>Free</span>
                 </div>
+                {coupon.discount > 0 && (
+  <div className="crt-row">
+    <span>Coupon ({coupon.code})</span>
+    <span className="crt-minus">− ₹{coupon.discount}</span>
+  </div>
+)}
                 <div className="crt-row crt-row--total">
                   <span>Total payable</span>
                   <span>₹{total}</span>
                 </div>
+                <CouponBox coupon={coupon} />
                 <p className="crt-note">
                   Free shipping. ₹{checkout.advance} is not refunded if you return
                   your order.

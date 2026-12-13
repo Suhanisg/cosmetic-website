@@ -1,27 +1,45 @@
 const Order = require("../models/Order");
 const { trackAwb, nextOrderStatus } = require("../utils/delhivery");
+const { SYNCABLE, RANK, historyEntry, awbOf } = require("../utils/orderHelpers");
 
 const EVERY = 30 * 60 * 1000;
 const PAUSE = 400;
 let running = false;
 
 async function syncOrder(order) {
-  if (!order.trackingId) return order;
+  const awb = awbOf(order);
+  if (!awb) return order;
 
-  const info = await trackAwb(order.trackingId);
+  const info = await trackAwb(awb);
   if (!info) return order;
 
-  const changes = {
+  const now = new Date();
+  const when = info.at || now;
+  const next = nextOrderStatus(order.status, info);
+  const statusChanged = next !== order.status;
+  const scanChanged =
+    info.text !== (order.trackingStatus || "") || info.location !== (order.trackingLocation || "");
+
+  const set = {
     trackingStatus: info.text,
     trackingLocation: info.location,
-    trackingUpdatedAt: new Date(),
+    trackingUpdatedAt: now,
   };
-  const next = nextOrderStatus(order.status, info);
-  if (next !== order.status) changes.status = next;
+
+  if (statusChanged) {
+    set.status = next;
+    if (!order.shippedAt && (RANK[next] || next === "rto")) set.shippedAt = when;
+    if (next === "delivered") set.deliveredAt = when;
+  }
+
+  const update = { $set: set };
+  if (statusChanged || scanChanged) {
+    update.$push = { statusHistory: historyEntry(next, info.text, "courier", info.location, when) };
+  }
 
   const updated = await Order.findOneAndUpdate(
     { _id: order._id, status: order.status },
-    changes,
+    update,
     { returnDocument: "after" }
   );
   return updated || order;
@@ -32,8 +50,8 @@ async function syncAll() {
   running = true;
   try {
     const orders = await Order.find({
-      status: { $in: ["packed", "shipped"] },
-      trackingId: { $nin: [null, ""] },
+      status: { $in: SYNCABLE },
+      $or: [{ awbNumber: { $nin: [null, ""] } }, { trackingId: { $nin: [null, ""] } }],
     }).limit(200);
 
     for (const order of orders) {
@@ -59,4 +77,4 @@ function startTrackingSync() {
   console.log("Delhivery tracking sync is on (every 30 minutes)");
 }
 
-module.exports = { syncOrder, startTrackingSync };
+module.exports = { syncOrder, syncAll, startTrackingSync };

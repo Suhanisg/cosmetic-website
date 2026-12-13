@@ -14,12 +14,13 @@ import Wishlist from "./pages/Wishlist";
 import AdminReviews from "./pages/AdminReviews"
 import AdminReels from "./pages/AdminReels";
 import AdminCarts from "./pages/AdminCarts";
+// imports ke saath
+import Offers from "./pages/Offers";
 
 
-const SOON = [
-  { path: "offers", title: "Offers", step: 6, text: "Create and manage coupon codes and special offers." },
- 
-];
+
+
+const SOON = [];
 
 export default function AdminApp() {
   return (
@@ -41,6 +42,7 @@ export default function AdminApp() {
               <Route path="reviews" element={<AdminReviews />} />
               <Route path="reels" element={<AdminReels />} />
               <Route path="carts" element={<AdminCarts />} />
+              <Route path="offers" element={<Offers />} />
               {SOON.map((s) => (
                 <Route key={s.path} path={s.path} element={<ComingSoon {...s} />} />
               ))}

@@ -1,5 +1,18 @@
 const mongoose = require("mongoose");
 
+const STATUSES = [
+  "pending_payment",
+  "confirmed",
+  "packed",
+  "shipped",
+  "in_transit",
+  "out_for_delivery",
+  "delivered",
+  "rto",
+  "cancelled",
+  "returned",
+];
+
 const itemSchema = new mongoose.Schema(
   {
     productId: String,
@@ -9,6 +22,17 @@ const itemSchema = new mongoose.Schema(
     shadeId: String,
     qty: Number,
     price: Number,
+  },
+  { _id: false }
+);
+
+const historySchema = new mongoose.Schema(
+  {
+    status: String,
+    note: String,
+    location: String,
+    source: { type: String, enum: ["system", "admin", "courier", "customer"], default: "system" },
+    at: { type: Date, default: Date.now },
   },
   { _id: false }
 );
@@ -27,22 +51,40 @@ const orderSchema = new mongoose.Schema(
       state: String,
     },
     method: { type: String, enum: ["online", "cod"], required: true },
+    subtotal: Number,
+couponCode: String,
+discountAmount: { type: Number, default: 0 },
     total: Number,
     paidNow: Number,
     payOnDelivery: Number,
-    status: {
-      type: String,
-      enum: ["pending_payment", "confirmed", "packed", "shipped", "delivered", "cancelled", "returned"],
-      default: "pending_payment",
-    },
+    status: { type: String, enum: STATUSES, default: "pending_payment" },
     razorpayOrderId: { type: String, index: true },
     razorpayPaymentId: String,
+
+    awbNumber: { type: String, index: true },
+    courierName: String,
+    pickupLocation: String,
+    parcelWeightGrams: Number,
+    estimatedDeliveryRange: {
+      minDate: String,
+      maxDate: String,
+      label: String,
+    },
+    shippedAt: Date,
+    deliveredAt: Date,
+    shipmentLockAt: Date,
+
     trackingId: String,
     trackingStatus: String,
     trackingLocation: String,
     trackingUpdatedAt: Date,
+
+    statusHistory: [historySchema],
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model("Order", orderSchema);
+const Order = mongoose.model("Order", orderSchema);
+Order.STATUSES = STATUSES;
+
+module.exports = Order;
