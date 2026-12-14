@@ -16,7 +16,7 @@ export const brand = {
     { name: "Meesho", icon: "meesho", image: meeshoImage },
    
   ],
-  phone: "+91 00000 00000",
+  phone: "+91 9368900700",
   email: "theyoroma@gmail.com",
-    whatsapp: "9528633710",
+    whatsapp: "9368900700",
 };

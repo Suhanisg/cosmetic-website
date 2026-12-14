@@ -20,7 +20,7 @@ import { checkout } from "../data/checkout";
 import "./Landing.css";
 import "./ShippingPolicy.css";
 
-const WHATSAPP_NUMBER = "919528633710";
+const WHATSAPP_NUMBER = "919368900700";
 const SUPPORT_EMAIL = "theyoroma@gmail.com";
 const BACK_TO = "/";
 const LAST_UPDATED = "December 2026";
