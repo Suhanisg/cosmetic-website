@@ -7,7 +7,7 @@ import { Gift, X } from "lucide-react";
                      
 
 const KEY = "yoroma_offer_hidden";
-const HIDE_ON = ["/checkout", "/thank-you", "/admin"];
+const HIDE_ON = ["/checkout", "/thank-you", "/admin", "/track-order"];
 
 const readHidden = () => {
   try {
@@ -112,4 +112,4 @@ export default function OfferBar() {
       </button>
     </aside>
   );
-}
+}

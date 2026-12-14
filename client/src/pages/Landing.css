@@ -1605,3 +1605,12 @@
     font-size: 7.5px;
   }
 }
+@media (min-width: 768px) and (max-width: 1100px) {
+  .hdr-nav {
+    gap: 12px;
+  }
+  .hdr-nav-link {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}

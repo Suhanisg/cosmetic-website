@@ -11,6 +11,7 @@ import {
   HeartHandshake,
   PackageQuestionMark,
   BookUser,
+  Truck,
 } from "lucide-react";
 import logo from "../assets/logo.PNG";
 import { site } from "../data/site";
@@ -52,12 +53,10 @@ function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // page badalne par menu band
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  // menu khula ho: bahar click / Esc / bade screen par jaane par band
   useEffect(() => {
     if (!menuOpen) return;
     const onDown = (e) => {
@@ -128,8 +127,6 @@ function Header() {
 
   return (
     <header className="hdr-wrap">
-      {/* mobile: hamburger | logo (center) | icons
-          desktop: logo | nav links | icons */}
       <div
         ref={headerRef}
         className={`hdr-main ${scrolled ? "hdr-main--stuck" : ""}`}
@@ -180,6 +177,16 @@ function Header() {
             </a>
             );
           })}
+          <Link
+            to="/track-order"
+            className={`hdr-nav-link ${pathname === "/track-order" ? "hdr-nav-link--active" : ""}`}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="hdr-nav-ico" aria-hidden="true">
+              <Truck size={17} strokeWidth={1.6} />
+            </span>
+            <span className="hdr-nav-text">Track Order</span>
+          </Link>
         </nav>
 
         <div className="hdr-actions">
@@ -204,4 +211,4 @@ function Header() {
     </header>
   );
 }
-export default Header;
+export default Header;

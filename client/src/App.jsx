@@ -14,6 +14,7 @@ import AdminApp from "./admin/AdminApp";
 import WishlistNudge from "./components/WishlistNudge";
 import RefundPolicy from "./pages/ShippingPolicy";
 import OfferBar from "./components/OfferBar";
+import TrackOrder from "./pages/TrackOrder";
 
 
 
@@ -37,7 +38,7 @@ function ScrollToTop() {
 
 function ChatButton() {
   const { pathname } = useLocation();
-   if (["/checkout", "/thank-you", "/admin"].some((p) => pathname.startsWith(p))) {
+   if (["/checkout", "/thank-you", "/admin", "/track-order"].some((p) => pathname.startsWith(p))) {
     return null;
   }
 
@@ -68,6 +69,7 @@ function App() {
         <Route path="/admin/faqs" element={<AdminFaqs />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/thank-you" element={<ThankYou />} />
+        <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/admin/*" element={<AdminApp />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />
 

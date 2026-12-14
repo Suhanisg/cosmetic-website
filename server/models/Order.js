@@ -8,6 +8,7 @@ const STATUSES = [
   "in_transit",
   "out_for_delivery",
   "delivered",
+  "return_requested",
   "rto",
   "cancelled",
   "returned",
@@ -79,6 +80,11 @@ discountAmount: { type: Number, default: 0 },
     trackingLocation: String,
     trackingUpdatedAt: Date,
 
+    cancelReason: String,
+    cancelledAt: Date,
+    returnReason: String,
+    returnRequestedAt: Date,
+
     statusHistory: [historySchema],
   },
   { timestamps: true }
@@ -87,4 +93,4 @@ discountAmount: { type: Number, default: 0 },
 const Order = mongoose.model("Order", orderSchema);
 Order.STATUSES = STATUSES;
 
-module.exports = Order;
+module.exports = Order;

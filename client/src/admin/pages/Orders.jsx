@@ -11,6 +11,7 @@ const STATUSES = [
   "in_transit",
   "out_for_delivery",
   "delivered",
+  "return_requested",
   "rto",
   "cancelled",
   "returned",
@@ -22,6 +23,7 @@ const LABELS = {
   in_transit: "In transit",
   out_for_delivery: "Out for delivery",
   delivered: "Delivered",
+  return_requested: "Return requested",
   rto: "RTO (returning)",
   cancelled: "Cancelled",
   returned: "Returned",
@@ -72,6 +74,9 @@ function OrderCard({ order, onSave, onTrack, onShip }) {
         <div>
           <strong>{order.orderNo}</strong>
           <small>{stamp(order.createdAt)}</small>
+          {["cancelled", "return_requested"].includes(order.status) && (
+            <span className={`ord-badge ord-badge--${order.status}`}>{label(order.status)}</span>
+          )}
         </div>
         <select
           className={`ord-status ord-status--${order.status}`}
@@ -115,6 +120,29 @@ function OrderCard({ order, onSave, onTrack, onShip }) {
     Coupon {order.couponCode} · Subtotal ₹{order.subtotal} · Discount -₹{order.discountAmount}
   </p>
 )}
+
+      {order.status === "cancelled" && (
+        <div className="ord-request">
+          <p>
+            <strong>Cancel reason:</strong> {order.cancelReason || "Not given"}
+          </p>
+          <p>
+            {cod
+              ? `COD advance ₹${order.paidNow} is non-refundable.`
+              : `Paid online ₹${order.paidNow}. Check and refund from the Razorpay dashboard.`}
+          </p>
+        </div>
+      )}
+
+      {order.status === "return_requested" && (
+        <div className="ord-request">
+          <p>
+            <strong>Return reason:</strong> {order.returnReason || "Not given"}
+          </p>
+          {order.returnRequestedAt && <p>Requested: {stamp(order.returnRequestedAt)}</p>}
+          <p>Arrange the pickup, then mark it Returned. To reject, change it back to Delivered.</p>
+        </div>
+      )}
 
       {order.status === "returned" && (
         <p className="ord-refund">
@@ -280,6 +308,9 @@ export default function Orders() {
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {label(s)}
+              {["cancelled", "return_requested"].includes(s)
+                ? ` (${orders.filter((o) => o.status === s).length})`
+                : ""}
             </option>
           ))}
         </select>
@@ -300,4 +331,4 @@ export default function Orders() {
       )}
     </div>
   );
-}
+}

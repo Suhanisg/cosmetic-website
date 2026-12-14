@@ -208,14 +208,6 @@ function ThankYou() {
               </div>
             )}
           </div>
-{/* 
-          {cod && (
-            <p className="ty-note">
-              <Info size={15} />
-              Please keep ₹{order.payOnDelivery} ready in cash when your order
-              arrives.
-            </p>
-          )} */}
 
           <p className="ty-refund">
             {cod
@@ -262,15 +254,13 @@ function ThankYou() {
         </div>
 
       <div className="ty-actions">
-  <a
+  <Link
+    to={`/track-order?orderId=${encodeURIComponent(order.id)}`}
     className="yo-btn yo-btn--primary ty-btn"
-    href={wa(`Hi! I'd like an update on my order #${order.id}.`)}
-    target="_blank"
-    rel="noopener noreferrer"
   >
     <PackageCheck size={18} />
-    Track my order
-  </a>
+    Track / Manage Order
+  </Link>
   <Link to="/" className="yo-btn ty-btn ty-btn--outline">
     <ShoppingBag size={18} />
     Continue shopping
@@ -292,4 +282,4 @@ function ThankYou() {
     </div>
   );
 }
-export default ThankYou;
+export default ThankYou;

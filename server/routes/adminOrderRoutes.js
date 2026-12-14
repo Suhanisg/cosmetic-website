@@ -52,7 +52,7 @@ router.patch("/:id", async (req, res) => {
     set.status = body.status;
     const now = new Date();
     if (!order.shippedAt && (RANK[body.status] || body.status === "rto")) set.shippedAt = now;
-    if (body.status === "delivered") set.deliveredAt = now;
+    if (body.status === "delivered" && !order.deliveredAt) set.deliveredAt = now;
     events.push(historyEntry(body.status, "Status changed by admin", "admin"));
   }
 
@@ -91,4 +91,4 @@ router.post("/:id/track", async (req, res) => {
   }
 });
 
-module.exports = router;
+module.exports = router;

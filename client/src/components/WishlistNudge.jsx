@@ -9,7 +9,7 @@ import "./WishlistNudge.css";
 
 const OFF_KEY = "yoroma_wl_nudge_off"; // dismiss: sirf isi session ke liye
 const START_KEY = "yoroma_session_start"; // is visit kab shuru hui
-const HIDE_ON = ["/wishlist", "/cart", "/checkout", "/thank-you", "/admin"];
+const HIDE_ON = ["/wishlist", "/cart", "/checkout", "/thank-you", "/admin", "/track-order"];
 const SHOW_AFTER_MS = 1500;
 
 const sessionStart = () => {
@@ -126,4 +126,4 @@ export default function WishlistNudge() {
       </div>
     </div>
   );
-}
+}
