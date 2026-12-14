@@ -35,18 +35,21 @@ const paymentStatus = (order) => {
   return "Paid online";
 };
 
+const CANCEL_FEE = 50;
+
 const refundNote = (order) => {
   if (order.status === "cancelled") {
-    return order.method === "cod"
-      ? `Your ₹${order.paidNow} advance is non-refundable.`
-      : `You paid ₹${order.paidNow} online. Our team will confirm your refund.`;
+    const refund = Math.max(order.paidNow - CANCEL_FEE, 0);
+    const paid = order.method === "cod" ? "advance" : "payment";
+    return refund > 0
+      ? `You paid ₹${order.paidNow} online as ${paid}. A ₹${CANCEL_FEE} cancellation fee is deducted, so ₹${refund} will be refunded. Our team will confirm your refund.`
+      : `You paid ₹${order.paidNow} online as ${paid}. This is fully covered by the ₹${CANCEL_FEE} cancellation fee, so no refund is due.`;
   }
   if (order.status === "return_requested") {
     return "Our team will review your request and confirm the pickup and refund.";
   }
   return "";
 };
-
 const timeline = (history = []) =>
   [...history]
     .sort((a, b) => new Date(a.at) - new Date(b.at))
@@ -97,16 +100,43 @@ const shape = (order) => {
   };
 };
 
+const cleanPhone = (value) =>
+  String(value || "")
+    .replace(/\D/g, "")
+    .slice(-10);
+
+const validPhone = (phone) => /^[6-9]\d{9}$/.test(phone);
+
+const summary = (order) => {
+  const awb = awbOf(order);
+  return {
+    orderId: order.orderNo,
+    createdAt: order.createdAt,
+    status: order.status,
+    paymentMethod: order.method,
+    paymentStatus: paymentStatus(order),
+    totalAmount: order.total,
+    itemsSummary: {
+      names: order.items.map((i) => i.name),
+      count: order.items.reduce((n, i) => n + (i.qty || 0), 0),
+    },
+    awb: awb || null,
+    courierName: awb ? order.courierName || "Delhivery" : null,
+    expectedDelivery: order.estimatedDeliveryRange?.label || null,
+    city: order.address?.city || "",
+    state: order.address?.state || "",
+    statusHistory: timeline(order.statusHistory),
+  };
+};
+
 const findOrder = async (input = {}) => {
   const orderNo = String(input.orderId || input.orderNo || "")
     .trim()
     .replace(/^#/, "")
     .toUpperCase();
-  const phone = String(input.phone || "")
-    .replace(/\D/g, "")
-    .slice(-10);
+  const phone = cleanPhone(input.phone);
 
-  if (!orderNo || !/^[6-9]\d{9}$/.test(phone)) {
+  if (!orderNo || !validPhone(phone)) {
     throw fail("Enter your order ID and the 10 digit mobile number used for the order.", 400);
   }
 
@@ -135,6 +165,23 @@ exports.lookup = async (req, res) => {
   }
 
   res.json(shape(order));
+};
+
+exports.findByPhone = async (req, res) => {
+  const phone = cleanPhone(req.body?.phone);
+  const pincode = String(req.body?.pincode || "").trim();
+  if (!validPhone(phone)) throw fail("Enter a valid 10 digit mobile number.", 400);
+  if (!/^\d{6}$/.test(pincode)) throw fail("Enter the 6 digit delivery pincode.", 400);
+
+  const orders = await Order.find({
+    "address.phone": phone,
+    "address.pincode": pincode,
+    status: { $ne: "pending_payment" },
+  })
+    .sort({ createdAt: -1 })
+    .limit(20);
+
+  res.json({ orders: orders.map(summary) });
 };
 
 exports.cancel = async (req, res) => {

@@ -26,3 +26,17 @@
   color: var(--maroon);
   text-decoration: underline;
 }
+@media (max-width: 480px) {
+  .ftr-wrap {
+    flex-wrap: nowrap;
+    gap: 0 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: clamp(9px, 2.7vw, 12px);
+    white-space: nowrap;
+  }
+  .ftr-item {
+    gap: 4px;
+    white-space: nowrap;
+  }
+}

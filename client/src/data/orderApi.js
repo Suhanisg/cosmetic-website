@@ -16,6 +16,7 @@ const post = async (path, body) => {
   return data;
 };
 
+export const findOrdersByPhone = (body) => post("/find-by-phone", body);
 export const lookupOrder = (body) => post("/lookup", body);
 export const cancelOrder = (body) => post("/cancel", body);
 export const returnOrder = (body) => post("/return", body);

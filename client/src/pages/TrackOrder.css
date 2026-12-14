@@ -239,3 +239,81 @@
 .tko-modal-actions .tko-btn {
   flex: 1;
 }
+.tko-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--blush);
+  border-radius: 999px;
+}
+.tko-tab {
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--maroon);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tko-tab--on {
+  background: var(--maroon);
+  color: var(--white);
+}
+.tko-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tko-item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.tko-item:disabled {
+  opacity: 0.6;
+}
+.tko-view {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tko-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: var(--maroon);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tko-empty {
+  text-align: center;
+  font-size: 14px;
+}
+.tko-warn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff1d6;
+  color: #6b4500;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.tko-warn strong {
+  font-size: 13.5px;
+}

@@ -30,6 +30,7 @@ const LABELS = {
 };
 const CLOSED = ["cancelled", "returned"];
 const ADVANCE = 50;
+const CANCEL_FEE = 50;
 const FILTERS = ["all", "ready", ...STATUSES];
 
 const label = (s) => LABELS[s] || s;
@@ -52,6 +53,7 @@ function OrderCard({ order, onSave, onTrack, onShip }) {
   const hasAwb = Boolean(awbOf(order));
   const ready = ["confirmed", "packed"].includes(order.status) && !hasAwb;
   const history = [...(order.statusHistory || [])].reverse();
+  const cancelRefund = Math.max(order.paidNow - CANCEL_FEE, 0);
 
   const changeStatus = (e) => {
     const status = e.target.value;
@@ -121,18 +123,26 @@ function OrderCard({ order, onSave, onTrack, onShip }) {
   </p>
 )}
 
-      {order.status === "cancelled" && (
-        <div className="ord-request">
-          <p>
-            <strong>Cancel reason:</strong> {order.cancelReason || "Not given"}
-          </p>
-          <p>
-            {cod
-              ? `COD advance ₹${order.paidNow} is non-refundable.`
-              : `Paid online ₹${order.paidNow}. Check and refund from the Razorpay dashboard.`}
-          </p>
-        </div>
+     {order.status === "cancelled" && (
+  <div className="ord-request">
+    <p>
+      <strong>Cancel reason:</strong> {order.cancelReason || "Not given"}
+    </p>
+    <p>
+      {cod
+        ? `COD advance paid online: ₹${order.paidNow}.`
+        : `Paid online: ₹${order.paidNow}.`}{" "}
+      {cancelRefund > 0 ? (
+        <>
+          After the ₹{CANCEL_FEE} cancellation fee, <strong>refund ₹{cancelRefund}</strong> from the
+          Razorpay dashboard.
+        </>
+      ) : (
+        <>The ₹{CANCEL_FEE} cancellation fee covers this amount, so no refund is due.</>
       )}
+    </p>
+  </div>
+)}
 
       {order.status === "return_requested" && (
         <div className="ord-request">
@@ -331,4 +341,4 @@ export default function Orders() {
       )}
     </div>
   );
-}
+}

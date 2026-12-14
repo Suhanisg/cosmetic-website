@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ExternalLink, MessageCircle, Search, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, MessageCircle, Search, X } from "lucide-react";
 import Announcement from "../components/Announcement";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { brand } from "../data/brand";
-import { cancelOrder, lookupOrder, returnOrder } from "../data/orderApi";
+import { cancelOrder, findOrdersByPhone, lookupOrder, returnOrder } from "../data/orderApi";
 import "./Landing.css";
 import "./TrackOrder.css";
 
@@ -49,7 +49,82 @@ const when = (d) =>
     minute: "2-digit",
   });
 
-function ActionModal({ type, busy, error, onClose, onSubmit }) {
+
+  const CANCEL_FEE = 50;
+const toPhone = (value) => value.replace(/\D/g, "").slice(-10);
+
+const whatsapp = (message) => {
+  const digits = String(brand.whatsapp || brand.phone).replace(/\D/g, "").slice(-10);
+  return `https://wa.me/91${digits}?text=${encodeURIComponent(message)}`;
+};
+
+function PhoneField({ value, onChange }) {
+  return (
+    <label className="tko-field">
+      <span>Phone number</span>
+      <input
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel-national"
+        maxLength={16}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/[^\d+\s-]/g, ""))}
+        placeholder="10 digit number"
+      />
+    </label>
+  );
+}
+
+function OrderList({ orders, onSelect, loading }) {
+  return (
+    <div className="tko-list">
+      <p className="tko-muted">
+        {orders.length} {orders.length === 1 ? "order" : "orders"} found
+      </p>
+      {orders.map((o) => (
+        <button
+          type="button"
+          className="tko-card tko-item"
+          key={o.orderId}
+          onClick={() => onSelect(o.orderId)}
+          disabled={loading}
+        >
+          <span className="tko-row tko-row--top">
+            <span>
+              <strong className="tko-id">{o.orderId}</strong>
+              <small>{day(o.createdAt)}</small>
+            </span>
+            <span className={`tko-badge tko-badge--${o.status}`}>{LABELS[o.status] || o.status}</span>
+          </span>
+          <span className="tko-row">
+            <span>
+              {o.itemsSummary.names.join(", ")}
+              <small>
+                {o.itemsSummary.count} {o.itemsSummary.count === 1 ? "item" : "items"} · {o.city}, {o.state}
+              </small>
+              <small>{o.paymentStatus}</small>
+              {o.awb && (
+                <small>
+                  {o.courierName} AWB: {o.awb}
+                </small>
+              )}
+              {o.expectedDelivery && ["shipped", "in_transit", "out_for_delivery"].includes(o.status) && (
+                <small>Expected: {o.expectedDelivery}</small>
+              )}
+            </span>
+            <strong>₹{o.totalAmount}</strong>
+          </span>
+          <span className="tko-view">
+            View order
+            <ChevronRight size={15} />
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ActionModal({ type, order, busy, error, onClose, onSubmit }) {
   const isReturn = type === "return";
   const [choice, setChoice] = useState("");
   const [details, setDetails] = useState("");
@@ -83,6 +158,17 @@ function ActionModal({ type, busy, error, onClose, onSubmit }) {
             : "This cannot be undone."}
         </p>
 
+{!isReturn && (
+  <div className="tko-warn">
+    <strong>₹{CANCEL_FEE} cancellation fee applies</strong>
+    <span>
+      ₹{CANCEL_FEE} will be deducted from your refund, whether you paid online or an advance for COD.
+      {order.paidNow > CANCEL_FEE
+        ? ` You will get ₹${order.paidNow - CANCEL_FEE} back.`
+        : " No refund will be due on this order."}
+    </span>
+  </div>
+)}
         <label className="tko-field">
           <span>Reason {isReturn ? "" : "(optional)"}</span>
           <select value={choice} onChange={(e) => setChoice(e.target.value)}>
@@ -106,7 +192,7 @@ function ActionModal({ type, busy, error, onClose, onSubmit }) {
           <button type="button" className="tko-btn tko-btn--line" onClick={onClose} disabled={busy}>
             {isReturn ? "Close" : "Keep order"}
           </button>
-          <button type="button" className="tko-btn" onClick={() => onSubmit(reason)} disabled={blocked}>
+          <button type="button" className="tko-btn" onClick={() => onSubmit({ reason })} disabled={blocked}>
             {busy ? "Please wait..." : isReturn ? "Submit request" : "Cancel order"}
           </button>
         </div>
@@ -118,7 +204,6 @@ function ActionModal({ type, busy, error, onClose, onSubmit }) {
 function OrderResult({ order, onAction }) {
   const cod = order.paymentMethod === "cod";
   const closed = ["cancelled", "returned", "return_requested", "rto"].includes(order.status);
-  const digits = String(brand.whatsapp || brand.phone).replace(/\D/g, "").slice(-10);
   const message = `Hi! I need help with my order ${order.orderNo}.${order.awb ? ` Tracking ID: ${order.awb}.` : ""}`;
 
   return (
@@ -233,7 +318,7 @@ function OrderResult({ order, onAction }) {
         )}
         <a
           className="tko-btn tko-btn--line"
-          href={`https://wa.me/91${digits}?text=${encodeURIComponent(message)}`}
+          href={whatsapp(message)}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -248,8 +333,13 @@ function OrderResult({ order, onAction }) {
 
 function TrackOrder() {
   const [params] = useSearchParams();
-  const [orderId, setOrderId] = useState(params.get("orderId") || "");
+  const linkedId = params.get("orderId") || "";
+  const [mode, setMode] = useState(linkedId ? "id" : "phone");
+  const [orderId, setOrderId] = useState(linkedId);
   const [phone, setPhone] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [orders, setOrders] = useState(null);
+  const [listPhone, setListPhone] = useState("");
   const [verified, setVerified] = useState(null);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -262,20 +352,19 @@ function TrackOrder() {
     document.title = "Track Order · YOROMA";
   }, []);
 
-  const search = async (e) => {
-    e.preventDefault();
-    if (loading) return;
-    const body = { orderId: orderId.trim(), phone };
-    if (!body.orderId || phone.length !== 10) {
-      setError("Enter your order ID and 10 digit mobile number.");
-      return;
-    }
+  useEffect(() => {
+    if (!linkedId) return;
+    setMode("id");
+    setOrderId(linkedId);
+    setOrder(null);
+    setError("");
+  }, [linkedId]);
+
+  const run = async (task) => {
     setLoading(true);
     setError("");
-    setOrder(null);
     try {
-      setOrder(await lookupOrder(body));
-      setVerified(body);
+      await task();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -283,17 +372,64 @@ function TrackOrder() {
     }
   };
 
+  const openOrder = (body) =>
+    run(async () => {
+      setOrder(await lookupOrder(body));
+      setVerified(body);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+  const search = (e) => {
+    e.preventDefault();
+    if (loading) return;
+    const number = toPhone(phone);
+    if (!/^[6-9]\d{9}$/.test(number)) {
+      setError("Enter a valid 10 digit mobile number.");
+      return;
+    }
+    if (mode === "id") {
+      if (!orderId.trim()) {
+        setError("Enter your order ID.");
+        return;
+      }
+      setOrder(null);
+      openOrder({ orderId: orderId.trim(), phone: number });
+      return;
+    }
+    if (pincode.length !== 6) {
+      setError("Enter the 6 digit delivery pincode.");
+      return;
+    }
+    setOrder(null);
+    setOrders(null);
+    run(async () => {
+      const data = await findOrdersByPhone({ phone: number, pincode });
+      setOrders(data.orders);
+      setListPhone(number);
+    });
+  };
+
+  const switchMode = (next) => {
+    setMode(next);
+    setOrder(null);
+    setError("");
+  };
+
   const openAction = (type) => {
     setActionError("");
     setAction(type);
   };
 
-  const submitAction = async (reason) => {
+  const submitAction = async (details) => {
     setBusy(true);
     setActionError("");
     try {
       const send = action === "return" ? returnOrder : cancelOrder;
-      setOrder(await send({ ...verified, reason }));
+      const updated = await send({ ...verified, ...details });
+      setOrder(updated);
+      setOrders((list) =>
+        list ? list.map((o) => (o.orderId === updated.orderNo ? { ...o, status: updated.status } : o)) : list
+      );
       setAction("");
     } catch (err) {
       setActionError(err.message);
@@ -301,6 +437,8 @@ function TrackOrder() {
       setBusy(false);
     }
   };
+
+  const fromList = mode === "phone" && order;
 
   return (
     <div className="lp-page tko-page">
@@ -310,43 +448,104 @@ function TrackOrder() {
       <main className="tko-main">
         <div className="tko-head">
           <h1>Track / Manage Order</h1>
-          <p>Enter your order ID and the mobile number used at checkout.</p>
+          <p>
+            {mode === "phone"
+              ? "Enter the mobile number and delivery pincode used at checkout."
+              : "Enter your order ID and the mobile number used at checkout."}
+          </p>
         </div>
 
-        <form className="tko-card" onSubmit={search} noValidate>
-          <label className="tko-field">
-            <span>Order ID</span>
-            <input value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="YOR-XXXXXXXXXX" />
-          </label>
-          <label className="tko-field">
-            <span>Phone number</span>
-            <input
-              inputMode="numeric"
-              autoComplete="tel-national"
-              maxLength={10}
-              value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-              placeholder="10 digit number"
-            />
-          </label>
-          {error && <p className="tko-error">{error}</p>}
-          <button type="submit" className="tko-btn" disabled={loading}>
-            <Search size={16} />
-            {loading ? "Checking..." : "Track order"}
+        {fromList ? (
+          <button type="button" className="tko-back" onClick={() => setOrder(null)}>
+            <ArrowLeft size={15} />
+            Back to my orders
           </button>
-        </form>
+        ) : (
+          <>
+            <div className="tko-tabs">
+              <button
+                type="button"
+                className={mode === "phone" ? "tko-tab tko-tab--on" : "tko-tab"}
+                aria-pressed={mode === "phone"}
+                onClick={() => switchMode("phone")}
+              >
+                By phone number
+              </button>
+              <button
+                type="button"
+                className={mode === "id" ? "tko-tab tko-tab--on" : "tko-tab"}
+                aria-pressed={mode === "id"}
+                onClick={() => switchMode("id")}
+              >
+                By order ID
+              </button>
+            </div>
+
+            <form className="tko-card" onSubmit={search} noValidate>
+              {mode === "id" && (
+                <label className="tko-field">
+                  <span>Order ID</span>
+                  <input value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="YOR-XXXXXXXXXX" />
+                </label>
+              )}
+              <PhoneField value={phone} onChange={setPhone} />
+              {mode === "phone" && (
+                <label className="tko-field">
+                  <span>Delivery pincode</span>
+                  <input
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="6 digit pincode"
+                  />
+                </label>
+              )}
+              {error && <p className="tko-error">{error}</p>}
+              <button type="submit" className="tko-btn" disabled={loading}>
+                <Search size={16} />
+                {loading ? "Checking..." : mode === "phone" ? "Find My Orders" : "Track order"}
+              </button>
+            </form>
+          </>
+        )}
+
+        {mode === "phone" && !order && orders && orders.length > 0 && (
+          <OrderList
+            orders={orders}
+            loading={loading}
+            onSelect={(id) => openOrder({ orderId: id, phone: listPhone })}
+          />
+        )}
+
+        {mode === "phone" && !order && orders && orders.length === 0 && (
+          <div className="tko-card tko-empty">
+            <p>No orders found for these details. Double-check the phone number and pincode used at checkout or contact support on WhatsApp.</p>
+            <a
+              className="tko-btn tko-btn--line"
+              href={whatsapp("Hi! I cannot find my order. Please help.")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={16} />
+              Contact on WhatsApp
+            </a>
+          </div>
+        )}
 
         {order && <OrderResult order={order} onAction={openAction} />}
       </main>
 
       {action && (
         <ActionModal
-          type={action}
-          busy={busy}
-          error={actionError}
-          onClose={() => setAction("")}
-          onSubmit={submitAction}
-        />
+  type={action}
+  order={order}
+  busy={busy}
+  error={actionError}
+  onClose={() => setAction("")}
+  onSubmit={submitAction}
+/>
       )}
 
       <Footer />

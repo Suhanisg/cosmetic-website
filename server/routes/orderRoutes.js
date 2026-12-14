@@ -13,19 +13,23 @@ const limiter = rateLimit({
   message: { message: "Too many requests. Please try again later." },
 });
 
-const manageLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: "Too many attempts. Please try again in a few minutes." },
-});
+const attempts = (limit) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many attempts. Please try again in a few minutes." },
+  });
 
-router.post("/lookup", manageLimiter, t.lookup);
-router.post("/cancel", manageLimiter, t.cancel);
-router.post("/return", manageLimiter, t.requestReturn);
+const actionLimiter = attempts(10);
+
+router.post("/find-by-phone", attempts(8), t.findByPhone);
+router.post("/lookup", attempts(30), t.lookup);
+router.post("/cancel", actionLimiter, t.cancel);
+router.post("/return", actionLimiter, t.requestReturn);
 
 router.post("/", limiter, c.create);
 router.post("/verify", c.verify);
 
-module.exports = router;
+module.exports = router;
