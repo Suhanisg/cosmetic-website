@@ -6,7 +6,6 @@ import {
   Clock,
   Truck,
   Package,
-  Check,
 } from "lucide-react";
 import { useAdminAuth } from "../AuthContext";
 import { api } from "../api";
@@ -23,16 +22,6 @@ const STATS = [
     icon: Truck,
     to: "/admin/orders?filter=ready",
   },
-];
-
-const STEPS = [
-  { label: "Database connected", done: true },
-  { label: "Admin login & panel layout", done: true },
-  { label: "Products — add, edit, photos, shades", done: true },
-  { label: "Orders — status & WhatsApp updates", done: true },
-  { label: "Wishlist insights", done: false },
-  { label: "Reviews, Reels, FAQ & Offers", done: false },
-  { label: "Live dashboard numbers", done: true },
 ];
 
 function greeting() {
@@ -55,7 +44,6 @@ export default function Dashboard() {
     month: "long",
     year: "numeric",
   });
-  const doneCount = STEPS.filter((s) => s.done).length;
 
   useEffect(() => {
     api("/dashboard")
@@ -142,26 +130,6 @@ export default function Dashboard() {
             </div>
           )}
         </div>
-      </div>
-
-      <div className="adm-card">
-        <div className="adm-card-head">
-          <h3 className="adm-card-title">Setup progress</h3>
-          <span className="adm-pill">
-            {doneCount} of {STEPS.length} done
-          </span>
-        </div>
-        <div className="adm-progress" aria-hidden="true">
-          <span style={{ width: `${(doneCount / STEPS.length) * 100}%` }} />
-        </div>
-        <ul className="adm-steps">
-          {STEPS.map((s) => (
-            <li key={s.label} className={s.done ? "adm-step--done" : ""}>
-              <span className="adm-step-dot">{s.done && <Check size={12} />}</span>
-              {s.label}
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );
