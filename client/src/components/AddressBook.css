@@ -1,0 +1,196 @@
+.yab-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yab-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #6b2232;
+}
+
+.yab-card {
+  border: 1px solid #eaded5;
+  border-radius: 14px;
+  padding: 14px;
+  background: #fff;
+}
+
+.yab-card--on {
+  border-color: #6b2232;
+  background: #fbf6f0;
+}
+
+.yab-pick {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.yab-pick input {
+  margin-top: 4px;
+  accent-color: #6b2232;
+}
+
+.yab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.yab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yab-badge {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #6b2232;
+  color: #fff;
+}
+
+.yab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+  padding-left: 26px;
+}
+
+.yab-actions button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6b2232;
+  cursor: pointer;
+}
+
+.yab-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed #6b2232;
+  border-radius: 14px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: #6b2232;
+  cursor: pointer;
+}
+
+.yab-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.yab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.yab-field--wide {
+  grid-column: 1 / -1;
+}
+
+.yab-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.yab-field input,
+.yab-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #eaded5;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.yab-field input:focus,
+.yab-field select:focus {
+  outline: 2px solid #6b2232;
+  outline-offset: 0;
+}
+
+.yab-error {
+  font-size: 0.75rem;
+  color: #b3261e;
+}
+
+.yab-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.yab-check input {
+  accent-color: #6b2232;
+}
+
+.yab-form-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.yab-save,
+.yab-cancel {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #6b2232;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.yab-save {
+  background: #6b2232;
+  color: #fff;
+}
+
+.yab-cancel {
+  background: none;
+  color: #6b2232;
+}
+
+@media (max-width: 480px) {
+  .yab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.yab-field input::placeholder {
+  font-size: 0.82rem;
+}
+
+.yab-field select {
+  font-size: 0.85rem;
+}

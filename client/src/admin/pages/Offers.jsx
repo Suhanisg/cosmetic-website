@@ -137,8 +137,7 @@ function CouponForm({ coupon, onDone, onCancel }) {
           Show Floating Banner
         </label>
       </div>
-      <small className="fq-muted">Only one coupon can be in the floating banner at a time.</small>
-
+      <small className="fq-muted">Up to 3 coupons show in the floating banner.</small>
       {err && (
         <p className="fq-err">
           <AlertCircle size={16} /> {err}

@@ -1,67 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ChevronLeft,
-  Lock,
-  MapPin,
-  Minus,
-  Plus,
-  ShieldCheck,
-} from "lucide-react";
-import { checkout, indianStates } from "../data/checkout";
-import {
-  loadCheckout,
-  loadAddress,
-  saveAddress,
-  saveOrder,
-} from "../utils/checkout";
+import { ChevronLeft, Lock, Minus, Plus, ShieldCheck } from "lucide-react";
+import { checkout } from "../data/checkout";
+import { loadCheckout, saveOrder } from "../utils/checkout";
 import { describeLine } from "../utils/cartLines";
 import { useCart } from "../context/CartContext";
 import { payForOrder } from "../utils/payment";
 import RefundPolicy from "../components/RefundPolicy";
 import DeliveryCheck from "../components/DeliveryCheck";
+import AddressBook from "../components/AddressBook";
 import { linkPhone } from "../utils/wishlistSync";
 import "./Checkout.css";
 import useCoupon from "../data/useCoupon";
 import CouponBox from "../components/CouponBox";
-
-const emptyForm = {
-  name: "",
-  phone: "",
-  pincode: "",
-  line1: "",
-  line2: "",
-  city: "",
-  state: "",
-};
-
-const validate = (f) => {
-  const er = {};
-  if (f.name.trim().length < 2) er.name = "Enter your full name";
-  if (!/^[6-9]\d{9}$/.test(f.phone)) er.phone = "Enter a valid 10 digit mobile number";
-  if (!/^\d{6}$/.test(f.pincode)) er.pincode = "Enter a valid 6 digit pincode";
-  if (f.line1.trim().length < 5) er.line1 = "Enter house no. and street";
-  if (!f.city.trim()) er.city = "Enter your city";
-  if (!f.state) er.state = "Select your state";
-  return er;
-};
-
-function Field({ label, error, wide, children }) {
-  return (
-    <label className={`co-field ${wide ? "co-field--wide" : ""}`}>
-      <span className="co-label">{label}</span>
-      {children}
-      {error && <span className="co-error">{error}</span>}
-    </label>
-  );
-}
 
 function Checkout() {
   const navigate = useNavigate();
   const { clear } = useCart();
   const addressRef = useRef(null);
   const data = useMemo(() => loadCheckout(), []);
-  const savedAddress = useMemo(() => loadAddress(), []);
   const baseLines = useMemo(() => {
     if (!data) return [];
     const list = data.items ? data.items : [data];
@@ -70,15 +27,14 @@ function Checkout() {
 
   const [qtys, setQtys] = useState({});
   const [method, setMethod] = useState("online");
-  const [address, setAddress] = useState(savedAddress);
-  const [editing, setEditing] = useState(!savedAddress);
-  const [form, setForm] = useState(savedAddress || emptyForm);
-  const [errors, setErrors] = useState({});
+  const [address, setAddress] = useState(null);
   const [placing, setPlacing] = useState(false);
   const [payError, setPayError] = useState("");
   const [delivery, setDelivery] = useState(null);
+  const subtotal = baseLines.reduce((n, l) => n + l.unitPrice * (qtys[l.key] ?? l.qty), 0);
+  const coupon = useCoupon(subtotal);
 
-  const pinNow = !editing && address ? address.pincode : "";
+  const pinNow = address ? address.pincode : "";
   const delivInfo = delivery && delivery.pincode === pinNow ? delivery : null;
   const codBlocked = delivInfo?.cod === false;
   const noService = delivInfo?.serviceable === false;
@@ -87,9 +43,9 @@ function Checkout() {
     if (codBlocked && method === "cod") setMethod("online");
   }, [codBlocked, method]);
 
-  // hook early return se pehle hona zaroori hai
-  const subtotal = baseLines.reduce((n, l) => n + l.unitPrice * (qtys[l.key] ?? l.qty), 0);
-  const coupon = useCoupon(subtotal);
+  useEffect(() => {
+    setPayError("");
+  }, [address]);
 
   if (baseLines.length === 0) {
     return (
@@ -124,48 +80,23 @@ function Checkout() {
   const setLineQty = (key, q) =>
     setQtys((s) => ({ ...s, [key]: Math.max(1, Math.min(q, 20)) }));
 
-  const setField = (key) => (e) => {
-    const raw = e.target.value;
-    const value = key === "phone" || key === "pincode" ? raw.replace(/\D/g, "") : raw;
-    setForm((f) => ({ ...f, [key]: value }));
-  };
-
-  const saveAddr = () => {
-    const er = validate(form);
-    setErrors(er);
-    if (Object.keys(er).length) return;
-    saveAddress(form);
-    setAddress(form);
-    setEditing(false);
-  };
-
   const placeOrder = async () => {
     if (placing) return;
+    if (!address) {
+      setPayError("Please save or select a delivery address first.");
+      addressRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (noService) {
       setPayError("Sorry, we do not deliver to this pincode yet. Please change your address.");
       return;
     }
-    let addr = address;
 
-    if (editing) {
-      const er = validate(form);
-      setErrors(er);
-      if (Object.keys(er).length) {
-        if (addressRef.current) {
-          addressRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        return;
-      }
-      saveAddress(form);
-      setAddress(form);
-      setEditing(false);
-      addr = form;
-    }
+    const { id, ...addr } = address;
 
     setPlacing(true);
     setPayError("");
 
-    // number mila: is browser ki purani wishlist us number se jud jaye
     linkPhone(addr.phone).catch(() => {});
 
     try {
@@ -181,7 +112,6 @@ function Checkout() {
         })),
       });
 
-      // payment ho gaya: jo products order hue unpe "ordered" lag jaye
       linkPhone(addr.phone, lines.map((l) => String(l.product.id))).catch(() => {});
 
       saveOrder(order);
@@ -225,11 +155,7 @@ function Checkout() {
     <div className="co-page">
       <header className="co-top">
         <div className="co-top-inner">
-          <button
-            className="co-back"
-            onClick={() => navigate(-1)}
-            aria-label="Go back"
-          >
+          <button className="co-back" onClick={() => navigate(-1)} aria-label="Go back">
             <ChevronLeft size={22} />
           </button>
           <h1 className="co-title">Checkout</h1>
@@ -238,10 +164,7 @@ function Checkout() {
             Secure
           </span>
         </div>
-        <ol
-          className="co-steps"
-          style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}
-        >
+        <ol className="co-steps" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
           {steps.map((label, i) => (
             <li
               key={label}
@@ -262,27 +185,17 @@ function Checkout() {
             {lines.map((l) => (
               <div key={l.key} className="co-product">
                 <span className="co-thumb">
-                  <img
-                    src={l.pic.src}
-                    alt={l.name}
-                    style={{ filter: l.pic.filter }}
-                  />
+                  <img src={l.pic.src} alt={l.name} style={{ filter: l.pic.filter }} />
                 </span>
                 <div className="co-product-info">
                   <strong>{l.name}</strong>
                   <span>{l.variant}</span>
                   <div className="co-qty">
-                    <button
-                      onClick={() => setLineQty(l.key, l.qty - 1)}
-                      aria-label="Decrease quantity"
-                    >
+                    <button onClick={() => setLineQty(l.key, l.qty - 1)} aria-label="Decrease quantity">
                       <Minus size={14} />
                     </button>
                     <span>{l.qty}</span>
-                    <button
-                      onClick={() => setLineQty(l.key, l.qty + 1)}
-                      aria-label="Increase quantity"
-                    >
+                    <button onClick={() => setLineQty(l.key, l.qty + 1)} aria-label="Increase quantity">
                       <Plus size={14} />
                     </button>
                   </div>
@@ -297,133 +210,12 @@ function Checkout() {
             <CouponBox coupon={coupon} />
           </section>
 
-          <section className="co-card co-address" ref={addressRef}>
-            {!editing && address ? (
-              <div className="co-address-row">
-                <span className="co-pin">
-                  <MapPin size={18} />
-                </span>
-                <div className="co-address-text">
-                  <strong>Deliver to {address.name}</strong>
-                  <span>
-                    {address.line1}
-                    {address.line2 ? `, ${address.line2}` : ""}, {address.city},{" "}
-                    {address.state} – {address.pincode}
-                  </span>
-                  <span>+91 {address.phone}</span>
-                </div>
-                <button
-                  className="co-link"
-                  onClick={() => {
-                    setForm(address);
-                    setErrors({});
-                    setEditing(true);
-                  }}
-                >
-                  Change
-                </button>
-              </div>
-            ) : (
-              <div className="co-form">
-                <h2 className="co-card-title">
-                  {address ? "Change delivery address" : "Add delivery address"}
-                </h2>
-                <div className="co-grid">
-                  <Field label="Full name" error={errors.name} wide>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={setField("name")}
-                      placeholder="Your name"
-                      autoComplete="name"
-                    />
-                  </Field>
-                  <Field label="Mobile number" error={errors.phone}>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={10}
-                      value={form.phone}
-                      onChange={setField("phone")}
-                      placeholder="10 digit number"
-                      autoComplete="tel-national"
-                    />
-                  </Field>
-                  <Field label="Pincode" error={errors.pincode}>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={form.pincode}
-                      onChange={setField("pincode")}
-                      placeholder="6 digit pincode"
-                      autoComplete="postal-code"
-                    />
-                  </Field>
-                  <Field label="House no., building, street" error={errors.line1} wide>
-                    <input
-                      type="text"
-                      value={form.line1}
-                      onChange={setField("line1")}
-                      placeholder="House no., street"
-                      autoComplete="address-line1"
-                    />
-                  </Field>
-                  <Field label="Area, landmark (optional)" wide>
-                    <input
-                      type="text"
-                      value={form.line2}
-                      onChange={setField("line2")}
-                      placeholder="Area, landmark"
-                      autoComplete="address-line2"
-                    />
-                  </Field>
-                  <Field label="City" error={errors.city}>
-                    <input
-                      type="text"
-                      value={form.city}
-                      onChange={setField("city")}
-                      placeholder="City"
-                      autoComplete="address-level2"
-                    />
-                  </Field>
-                  <Field label="State" error={errors.state}>
-                    <select value={form.state} onChange={setField("state")}>
-                      <option value="">Select state</option>
-                      {indianStates.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                </div>
-                <div className="co-form-actions">
-                  <button className="co-save" onClick={saveAddr}>
-                    Save address
-                  </button>
-                  {address && (
-                    <button
-                      className="co-cancel"
-                      onClick={() => {
-                        setEditing(false);
-                        setErrors({});
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
+          <section className="co-card" ref={addressRef}>
+            <AddressBook onChange={setAddress} />
           </section>
 
-          {address && !editing && (
-            <DeliveryCheck
-              pincode={address.pincode}
-              editable={false}
-              onResult={setDelivery}
-            />
+          {address && (
+            <DeliveryCheck pincode={address.pincode} editable={false} onResult={setDelivery} />
           )}
 
           <RefundPolicy method={method} total={total} />
@@ -504,7 +296,7 @@ function Checkout() {
             {coupon.discount > 0 && (
               <div className="co-row">
                 <span>Coupon ({coupon.code})</span>
-                <span className="co-minus">- ₹{coupon.discount}</span>
+                <span className="co-minus">− ₹{coupon.discount}</span>
               </div>
             )}
             <div className="co-row co-row--total">
@@ -539,4 +331,5 @@ function Checkout() {
     </div>
   );
 }
+
 export default Checkout;

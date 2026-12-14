@@ -1,5 +1,7 @@
-.cpn { margin: 12px 0 0; }
-.cpn-row { display: flex; gap: 8px; }
+.cpn-row {
+  display: flex;
+  gap: 8px;
+}
 .cpn-row input {
   flex: 1;
   min-width: 0;
@@ -13,7 +15,9 @@
   color: var(--text);
   outline: none;
 }
-.cpn-row input:focus { border-color: var(--maroon); }
+.cpn-row input:focus {
+  border-color: var(--maroon);
+}
 .cpn-row button {
   height: 44px;
   padding: 0 20px;
@@ -24,29 +28,254 @@
   font-size: 13px;
   font-weight: 700;
 }
-.cpn-row button:disabled { opacity: 0.5; cursor: default; }
-.cpn-error { margin-top: 6px; font-size: 12.5px; color: #b3261e; }
+.cpn-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cpn-error {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #b3261e;
+}
 
 .cpn-applied {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 12px;
   padding: 10px 12px;
   border: 1px dashed var(--gold);
   border-radius: 12px;
   background: var(--blush);
   color: var(--maroon);
 }
-.cpn-applied--off { background: var(--white); color: var(--text-soft); }
-.cpn-applied-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.cpn-applied-text strong { font-size: 14px; letter-spacing: 0.06em; }
-.cpn-applied-text span { font-size: 12px; }
+.cpn-applied-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
 .cpn-applied button {
   display: flex;
   padding: 6px;
   border: none;
-  border-radius: 50%;
-  background: transparent;
+  background: none;
   color: inherit;
+}
+
+/* dropdown header */
+.cpn-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 2px;
+  border: none;
+  background: none;
+  color: var(--maroon);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.cpn-toggle em {
+  margin-left: auto;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+.cpn-chev {
+  transition: transform 0.2s;
+}
+.cpn-chev--up {
+  transform: rotate(180deg);
+}
+
+.cpn-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+/* ticket card */
+.cpn-ticket {
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  background: var(--white);
+}
+.cpn-ticket--on {
+  border-color: var(--maroon);
+  background: var(--blush);
+}
+.cpn-stub {
+  width: 68px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: linear-gradient(160deg, #7c2a3a, var(--maroon));
+  border-right: 2px dashed var(--gold-light);
+  color: var(--white);
+}
+.cpn-stub strong {
+  font-size: 18px;
+  line-height: 1.1;
+}
+.cpn-stub span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-light);
+}
+.cpn-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+}
+.cpn-code {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+.cpn-save {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2f7d4f;
+}
+.cpn-need {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--maroon);
+}
+.cpn-info small {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.cpn-meter {
+  display: block;
+  height: 5px;
+  max-width: 180px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--card);
+}
+.cpn-meter i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.cpn-action {
+  align-self: center;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  margin-right: 12px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--maroon);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cpn-action--remove {
+  background: var(--white);
+  border: 1px solid var(--maroon);
+  color: var(--maroon);
+}
+.cpn-lock {
+  align-self: center;
+  flex-shrink: 0;
+  margin-right: 16px;
+  color: var(--text-soft);
+}
+
+/* locked: faded, lekin "Add ₹X more" saaf dikhe */
+.cpn-ticket--locked {
+  border-color: var(--card);
+  border-style: dashed;
+  background: var(--bg);
+}
+.cpn-ticket--locked .cpn-stub {
+  background: #b9aca6;
+}
+.cpn-ticket--locked .cpn-stub span {
+  color: var(--white);
+}
+.cpn-ticket--locked .cpn-code,
+.cpn-ticket--locked small {
+  opacity: 0.55;
+}
+/* ===== patla version ===== */
+.cpn-row input,
+.cpn-row button {
+  height: 40px;
+}
+.cpn-toggle {
+  margin-top: 8px;
+  padding: 6px 2px;
+}
+.cpn-list {
+  gap: 8px;
+}
+.cpn-ticket {
+  border-width: 1px;
+  border-radius: 10px;
+}
+.cpn-stub {
+  width: 54px;
+}
+.cpn-stub strong {
+  font-size: 14px;
+}
+.cpn-stub span {
+  font-size: 8.5px;
+}
+.cpn-info {
+  gap: 2px;
+  padding: 6px 10px;
+}
+.cpn-code {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.cpn-save,
+.cpn-need {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.cpn-info small {
+  display: none;
+}
+.cpn-meter {
+  height: 3px;
+  max-width: 130px;
+}
+.cpn-action {
+  height: 28px;
+  margin-right: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+.cpn-lock {
+  width: 15px;
+  height: 15px;
+  margin-right: 12px;
 }

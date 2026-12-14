@@ -1,13 +1,17 @@
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export async function fetchActiveBanner() {
+const getList = async (path) => {
   try {
-    const res = await fetch(`${BASE}/api/coupons/active-banner`);
-    return res.ok ? await res.json() : null;
+    const res = await fetch(`${BASE}/api/coupons${path}`);
+    const data = res.ok ? await res.json() : [];
+    return Array.isArray(data) ? data : [];
   } catch {
-    return null;
+    return [];
   }
-}
+};
+
+export const fetchActiveBanner = () => getList("/active-banner");
+export const fetchAvailable = (subtotal) => getList(`/available?subtotal=${subtotal}`);
 
 export async function validateCoupon(code, subtotal) {
   const res = await fetch(`${BASE}/api/coupons/validate`, {

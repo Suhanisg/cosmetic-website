@@ -14,6 +14,7 @@ const limiter = rateLimit({
 });
 
 router.get("/active-banner", c.activeBanner);
+router.get("/available", c.available);
 router.post("/validate", limiter, c.validate);
 
 module.exports = router;

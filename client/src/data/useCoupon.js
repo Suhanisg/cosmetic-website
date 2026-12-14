@@ -80,5 +80,6 @@ export default function useCoupon(subtotal) {
     error,
     apply,
     remove,
+    subtotal,
   };
 }
