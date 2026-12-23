@@ -25,12 +25,7 @@ const adminCartRoutes = require("./routes/adminCartRoutes");
 
 const pincodeRoutes = require("./routes/pincodeRoutes");
 const trackRoutes = require("./routes/trackRoutes");
-
-
-
-
-
-
+const razorpayWebhookRoutes = require("./routes/razorpayWebhookRoutes");
 
 const app = express();
 
@@ -47,6 +42,7 @@ app.use(
       .map((s) => s.trim()),
   })
 );
+app.use("/api/webhooks/razorpay", razorpayWebhookRoutes);
 app.use(express.json({ limit: "1mb" }));
 if (process.env.NODE_ENV !== "production") app.use(morgan("dev"));
 
@@ -77,7 +73,6 @@ app.use("/api/admin/reels", adminReelRoutes);
 app.use("/api/carts", cartRoutes);
 app.use("/api/admin/carts", adminCartRoutes);
 
-
 app.use("/api/delivery", pincodeRoutes);
 app.use("/api/track", trackRoutes);
 app.use("/api/coupons", require("./routes/couponRoutes"));
@@ -91,7 +86,7 @@ app.use((_req, res) => {
 // koi bhi error aaye to JSON me jawab
 app.use((err, _req, res, _next) => {
   console.error(err);
-    if (err.name === "MulterError") {
+  if (err.name === "MulterError") {
     return res.status(400).json({ message: err.message });
   }
   if (err.name === "ValidationError" || err.name === "CastError") {
@@ -109,7 +104,7 @@ const PORT = process.env.PORT || 5000;
 
 connectDB()
   .then(() => {
-        app.listen(PORT, () => {
+    app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       startTrackingSync();
     });
