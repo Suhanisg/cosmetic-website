@@ -41,12 +41,17 @@ const buildItems = async (list) => {
     const product = await Product.findOne({ slug: String(line.productId), isActive: true });
     if (!product) throw bad("A product in your order is no longer available.");
 
-    const hasSizes = product.sizes.length > 0;
+    const shade = product.shades.find((s) => s.id === line.shadeId) || product.shades[0];
+    const own = product.shades.length > 1 && (shade.price != null || shade.sizes.length > 0);
+    const source = own ? shade : product;
+
+    const hasSizes = source.sizes.length > 0;
     const sizeIndex = hasSizes ? Number(line.sizeIndex) || 0 : 0;
-    const size = hasSizes ? product.sizes[sizeIndex] : null;
+    const size = hasSizes ? source.sizes[sizeIndex] : null;
     if (hasSizes && !size) throw bad("Selected size is not available.");
 
-    const shade = product.shades.find((s) => s.id === line.shadeId) || product.shades[0];
+    const price = size ? size.price : source.price;
+    if (price == null) throw bad("This shade is not available right now.");
 
     items.push({
       productId: product.slug,
@@ -55,7 +60,7 @@ const buildItems = async (list) => {
       sizeIndex,
       shadeId: shade?.id,
       qty,
-      price: size ? size.price : product.price,
+      price,
     });
   }
   return items;
@@ -69,7 +74,6 @@ exports.create = async (req, res) => {
   const items = await buildItems(list);
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-  // client se sirf code lete hain, discount server khud nikalta hai
   let coupon = null;
   if (couponCode) {
     coupon = await applyCoupon(couponCode, subtotal);

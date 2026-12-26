@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useWishlist } from "../context/WishlistContext";
 import { swatch } from "../utils/swatch";
+import { forShade } from "../utils/variant";
 import { useToast } from "../context/ToastContext";
 import {
   Heart,
@@ -37,13 +38,20 @@ function ProductInfo({
   const [shareOpen, setShareOpen] = useState(false);
   const shareRef = useRef(null);
 
-  const sel = product.sizes
-    ? product.sizes[sizeIndex]
-    : { price: product.price, mrp: product.mrp };
+  const priced = forShade(product, shade?.id);
+  const activeSize = priced.sizes?.[sizeIndex] ? sizeIndex : 0;
+  const sel = priced.sizes
+    ? priced.sizes[activeSize]
+    : { price: priced.price, mrp: priced.mrp };
   const off = Math.round(((sel.mrp - sel.price) / sel.mrp) * 100);
   const save = sel.mrp - sel.price;
+  const multi = product.shades?.length > 1;
+  const own = multi && (shade?.price != null || Boolean(shade?.sizes?.length));
+  const details = own ? shade : product;
+  const subtitle = own ? shade.subtitle : (shade?.subtitle ?? product.subtitle);
+  const includes = details.includes;
+  const highlights = details.highlights || [];
 
-  // bahar click ya Esc dabane par share dropdown band
   useEffect(() => {
     if (!shareOpen) return;
     const onDown = (e) => {
@@ -79,7 +87,6 @@ function ProductInfo({
     try {
       await navigator.clipboard.writeText(url);
     } catch {
-      // purane browsers / http ke liye fallback
       const ta = document.createElement("textarea");
       ta.value = url;
       document.body.appendChild(ta);
@@ -94,7 +101,7 @@ function ProductInfo({
   const buyNow = () => {
     saveCheckout({
       productId: product.id,
-      sizeIndex,
+      sizeIndex: activeSize,
       shadeId: shade ? shade.id : null,
       qty,
     });
@@ -104,7 +111,7 @@ function ProductInfo({
   const addToCart = () => {
     addItem({
       productId: product.id,
-      sizeIndex,
+      sizeIndex: activeSize,
       shadeId: shade ? shade.id : null,
       qty,
     });
@@ -127,7 +134,6 @@ function ProductInfo({
     image,
   });
 
-  // "prompt" me number wala sheet khud dikhta hai, to toast alag se nahi
   if (result === "added") {
     showToast("Added to wishlist", {
       label: "View wishlist",
@@ -138,7 +144,6 @@ function ProductInfo({
 
   return (
     <section className="pinfo-wrap">
-      {/* ===== TOP: rating + name + price (bina card background) ===== */}
       <div className="pinfo-head">
         <div className="pinfo-rating">
           <div className="pinfo-stars">
@@ -155,11 +160,11 @@ function ProductInfo({
               ? `${average.toFixed(1)} (${total} ${total === 1 ? "review" : "reviews"})`
               : "No reviews yet"}
           </span>
-          <span className="pinfo-badge">{product.badge}</span>
+          {details.badge && <span className="pinfo-badge">{details.badge}</span>}
         </div>
 
         <div className="pinfo-top">
-         <h1 className="pinfo-name">{shade?.title || product.name}</h1>
+          <h1 className="pinfo-name">{shade?.title || product.name}</h1>
           <div className="pinfo-top-actions">
             <button
               className={`pinfo-round ${wished ? "pinfo-round--on" : ""}`}
@@ -216,7 +221,7 @@ function ProductInfo({
             </div>
           </div>
         </div>
-        <p className="pinfo-subtitle">{shade?.subtitle ?? product.subtitle}</p>
+        {subtitle && <p className="pinfo-subtitle">{subtitle}</p>}
 
         <div className="pinfo-price-row">
           <span className="pinfo-price">₹{sel.price}</span>
@@ -228,12 +233,11 @@ function ProductInfo({
         <p className="pinfo-tax">Inclusive of all taxes</p>
       </div>
 
-      {/* ===== CARD 2: what's in this pack (agar product me ho) ===== */}
-   {product.includes?.length > 0 && (
+      {includes?.length > 0 && (
         <div className="pinfo-card">
           <p className="pinfo-label">What's in this pack</p>
           <ul className="pinfo-inbox">
-            {product.includes.map((it, i) => (
+            {includes.map((it, i) => (
               <li key={i}>
                 <span
                   className="pinfo-inbox-dot"
@@ -248,7 +252,6 @@ function ProductInfo({
         </div>
       )}
 
-      {/* ===== CARD 3: shade + size + quantity ===== */}
       <div className="pinfo-card">
         {product.shades && (
           <>
@@ -278,17 +281,17 @@ function ProductInfo({
           </>
         )}
 
-        {product.sizes && (
+        {priced.sizes && (
           <>
             <p className="pinfo-label">Size</p>
             <div className="pinfo-sizes" role="radiogroup" aria-label="Size">
-              {product.sizes.map((s, i) => (
+              {priced.sizes.map((s, i) => (
                 <button
                   key={s.label}
                   role="radio"
-                  aria-checked={sizeIndex === i}
+                  aria-checked={activeSize === i}
                   className={`pinfo-size ${
-                    sizeIndex === i ? "pinfo-size--selected" : ""
+                    activeSize === i ? "pinfo-size--selected" : ""
                   }`}
                   onClick={() => onSizeChange(i)}
                 >
@@ -316,12 +319,11 @@ function ProductInfo({
             </button>
           </div>
           <span className="pinfo-stock">
-            <span className="pinfo-stock-dot" /> {product.stock}
+            <span className="pinfo-stock-dot" /> {priced.stock}
           </span>
         </div>
       </div>
 
-      {/* ===== Buttons (card ke bahar) ===== */}
       <div className="pinfo-ctas">
         <button className="yo-btn yo-btn--primary" onClick={buyNow}>
           <Tag size={18} />
@@ -333,28 +335,21 @@ function ProductInfo({
         </button>
       </div>
 
-      {/*
-      {product.offer && (
-        <div className="pinfo-offer">
-          <Tag size={16} />
-          <p>
-            <strong>Special offer:</strong> {product.offer.text}. Use code{" "}
-            <strong className="pinfo-code">{product.offer.code}</strong>
-          </p>
-        </div>
-      )} */}
 
-      {/* ===== CARD 4: highlights ===== */}
-      <ul className="pinfo-list pinfo-card">
-        {product.highlights.map((h) => (
-          <li key={h}>
-            <Check size={16} />
-            <span>{h}</span>
-          </li>
-        ))}
-      </ul>
+      {highlights.length > 0 && (
+        <ul className="pinfo-list pinfo-card">
+          {highlights.map((h) => (
+            <li key={h}>
+              <Check size={16} />
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {/* ===== CARD 5: delivery ===== */}
+      {details.deliveryNote && (
+        <p className="pinfo-delivery-note">{details.deliveryNote}</p>
+      )}
       <DeliveryCheck title="Delivery" />
     </section>
   );

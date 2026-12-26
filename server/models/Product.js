@@ -22,15 +22,31 @@ const adjustSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const includeSchema = new mongoose.Schema(
+  { name: String, note: String, hex: String },
+  { _id: false }
+);
+
 const shadeSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, trim: true },
     name: { type: String, required: true, trim: true },
     note: String,
     hex: String,
-     hex2: { type: String, default: "" },
-     title: { type: String, default: "" },
+    hex2: { type: String, default: "" },
+    title: { type: String, default: "", trim: true },
     subtitle: String,
+    tag: String,
+    badge: String,
+    cardNote: String,
+    deliveryNote: String,
+    price: money,
+    mrp: money,
+    stockQty: { type: Number, min: 0 },
+    sizes: [sizeSchema],
+    offer: { text: String, code: String },
+    highlights: [String],
+    includes: [includeSchema],
     images: [String],
     imageAdjust: [adjustSchema],
     filter: { type: String, default: "none" },
@@ -40,11 +56,6 @@ const shadeSchema = new mongoose.Schema(
 
 const packSchema = new mongoose.Schema(
   { src: String, filter: { type: String, default: "none" }, hex: String },
-  { _id: false }
-);
-
-const includeSchema = new mongoose.Schema(
-  { name: String, note: String, hex: String },
   { _id: false }
 );
 

@@ -49,10 +49,64 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
   const canZoom = () =>
     window.matchMedia("(hover: hover) and (min-width: 1024px)").matches;
 
+  const zoomPair = (e) => {
+    const img = e.target;
+    if (img.tagName !== "IMG" || !img.naturalWidth) return setZoom(null);
+
+    const hero = heroRef.current.getBoundingClientRect();
+    const wrap = wrapRef.current.getBoundingClientRect();
+    const box = img.getBoundingClientRect();
+    const matrix = new DOMMatrix(getComputedStyle(img).transform);
+    const angle = Math.atan2(matrix.b, matrix.a);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+
+    const w = img.clientWidth;
+    const h = img.clientHeight;
+    const midX = box.left + box.width / 2;
+    const midY = box.top + box.height / 2;
+    const dx = e.clientX - midX;
+    const dy = e.clientY - midY;
+    const cx = dx * cos + dy * sin + w / 2;
+    const cy = dy * cos - dx * sin + h / 2;
+
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const pw = wrap.width;
+    const ph = hero.height;
+    const z = Math.max(ZOOM, (pw / w) * 1.05, (ph / h) * 1.05);
+    const lw = pw / z;
+    const lh = ph / z;
+    const lx = Math.min(Math.max(cx - lw / 2, 0), w - lw);
+    const ly = Math.min(Math.max(cy - lh / 2, 0), h - lh);
+
+    const offX = lx + lw / 2 - w / 2;
+    const offY = ly + lh / 2 - h / 2;
+
+    setZoom({
+      src: img.getAttribute("src"),
+      filter: img.style.filter,
+      bw: dw * z,
+      bh: dh * z,
+      px: -(lx - (w - dw) / 2) * z,
+      py: -(ly - (h - dh) / 2) * z,
+      lx: midX - hero.left + offX * cos - offY * sin - lw / 2,
+      ly: midY - hero.top + offX * sin + offY * cos - lh / 2,
+      lw,
+      lh,
+      pw,
+      ph,
+      angle,
+    });
+  };
+
   const onMove = (e) => {
     const slide = slides[active];
     const img = imgRef.current;
-    if (slide.length !== 1 || !img || !img.naturalWidth || !canZoom()) return;
+    if (!canZoom()) return;
+    if (slide.length !== 1) return zoomPair(e);
+    if (!img || !img.naturalWidth) return;
 
     const im = slide[0];
     const hero = heroRef.current.getBoundingClientRect();
@@ -61,7 +115,7 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
     const rh = hero.height;
     const nw = img.naturalWidth;
     const nh = img.naturalHeight;
-    const scale = Math.min(rw / nw, rh / nh); // poori photo, crop nahi
+    const scale = Math.min(rw / nw, rh / nh);
     const dw = nw * scale;
     const dh = nh * scale;
     const p = place(im);
@@ -127,6 +181,7 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
               top: zoom.ly,
               width: zoom.lw,
               height: zoom.lh,
+              transform: `rotate(${zoom.angle || 0}rad)`,
             }}
           />
         )}
@@ -151,7 +206,10 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
           <button
             key={i}
             className={`gal-thumb ${active === i ? "gal-thumb--active" : ""}`}
-            onClick={() => setActive(i)}
+            onClick={() => {
+              setActive(i);
+              setZoom(null);
+            }}
             aria-label={`Photo ${i + 1}`}
           >
             <Pic slide={slide} alt="" />

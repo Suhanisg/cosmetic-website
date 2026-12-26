@@ -93,4 +93,4 @@ discountAmount: { type: Number, default: 0 },
 const Order = mongoose.model("Order", orderSchema);
 Order.STATUSES = STATUSES;
 
-module.exports = Order;
+module.exports = Order;
