@@ -260,3 +260,12 @@
   font-size: 13px;
   color: #b3261e;
 }
+
+
+.pfm-swatch {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid #e3d3cb;
+}

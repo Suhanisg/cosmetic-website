@@ -1,7 +1,7 @@
 import dummyPhoto from "../assets/dummyphoto.jpeg";
 
-const maroonFilter = "hue-rotate(-14deg) saturate(0.85) brightness(0.7)";
-const kumkumFilter = "hue-rotate(18deg) saturate(1.3) brightness(0.95)";
+const maroonFilter = "none";
+const kumkumFilter = "none";
 
 const RED = { src: dummyPhoto, filter: "none", hex: "#C8102E" };
 const MAROON = { src: dummyPhoto, filter: maroonFilter, hex: "#6E2331" };

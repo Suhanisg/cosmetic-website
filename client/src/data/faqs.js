@@ -120,3 +120,5 @@ export const faqsForProduct = (product) =>
       f.tags.includes(product.category) ||
       f.tags.includes(product.id)
   );
+
+  

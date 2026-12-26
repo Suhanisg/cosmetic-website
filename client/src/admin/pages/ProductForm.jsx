@@ -4,11 +4,13 @@ import { X } from "lucide-react";
 import { removeBackground } from "@imgly/background-removal";
 import { api } from "../api";
 import "./ProductForm.css";
+import { swatch } from "../../utils/swatch";
 
 const EMPTY = {
   name: "", slug: "", category: "", tag: "", badge: "", subtitle: "",
   cardNote: "", deliveryNote: "", price: "", mrp: "", stockQty: 0,
   sizes: [], shades: [], images: [], imageAdjust: [], highlights: "",
+  includes: [],
   offer: { text: "", code: "" }, isActive: true,
 };
 
@@ -45,7 +47,7 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [picked, setPicked] = useState("");
-  const [undo, setUndo] = useState(null); // { from: purani url, to: nayi url }
+  const [undo, setUndo] = useState(null);
 
   const upload = async (e) => {
     const files = [...e.target.files];
@@ -81,7 +83,6 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
     if (picked === url) setPicked("");
   };
 
-  // photo ki jagah nayi photo, wahi position aur wahi adjust
   const swap = (from, to) => {
     onChange((current) => current.map((u) => (u === from ? to : u)));
     onAdjust((list) => list.map((a) => (a.src === from ? { ...a, src: to } : a)));
@@ -219,6 +220,7 @@ export default function ProductForm() {
           ...EMPTY,
           ...product,
           slug: product.slug,
+          includes: product.includes || [],
           highlights: (product.highlights || []).join("\n"),
           offer: { ...EMPTY.offer, ...product.offer },
         })
@@ -269,7 +271,12 @@ export default function ProductForm() {
       })),
       highlights: form.highlights.split("\n").map((h) => h.trim()).filter(Boolean),
     };
-    if (form.shades.length) body.swatches = form.shades.map((s) => s.hex);
+    body.includes = form.includes.length ? form.includes : null;
+    body.pack =
+      form.includes.length > 1 && form.pack?.length
+        ? form.includes.map((item, i) => ({ ...(form.pack[i] || form.pack[0]), hex: item.hex }))
+        : null;
+    if (form.shades.length) body.swatches = form.shades.map(swatch);
 
     try {
       await api(id ? `/products/${id}` : "/products", {
@@ -365,8 +372,30 @@ export default function ProductForm() {
                 value={s.hex || "#c8102e"}
                 onChange={(e) => setRow("shades", i, "hex", e.target.value)}
               />
+              {s.hex2 ? (
+                <>
+                  <input
+                    type="color"
+                    value={s.hex2}
+                    onChange={(e) => setRow("shades", i, "hex2", e.target.value)}
+                  />
+                  <button type="button" onClick={() => setRow("shades", i, "hex2", "")}>
+                    Remove 2nd colour
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={() => setRow("shades", i, "hex2", "#6e2331")}>
+                  + 2nd colour
+                </button>
+              )}
+              <span className="pfm-swatch" style={{ background: swatch(s) }} />
               <button type="button" onClick={() => removeRow("shades", i)}>Remove</button>
             </div>
+            <input
+              placeholder="Product title for this shade (empty = main name)"
+              value={s.title || ""}
+              onChange={(e) => setRow("shades", i, "title", e.target.value)}
+            />
             <input
               placeholder="Subtitle"
               value={s.subtitle || ""}
@@ -422,6 +451,40 @@ export default function ProductForm() {
           </section>
         )
       )}
+
+      <section className="pfm-card">
+        <h3>What's in this pack</h3>
+        <p className="pfm-hint">
+          Optional. Add items only for combo packs. If empty, this box is hidden on the store.
+        </p>
+        {form.includes.map((item, i) => (
+          <div key={i} className="pfm-row">
+            <input
+              placeholder="Item name"
+              required
+              value={item.name || ""}
+              onChange={(e) => setRow("includes", i, "name", e.target.value)}
+            />
+            <input
+              placeholder="Details (e.g. Traditional Red · 10 g)"
+              value={item.note || ""}
+              onChange={(e) => setRow("includes", i, "note", e.target.value)}
+            />
+            <input
+              type="color"
+              value={item.hex || "#c8102e"}
+              onChange={(e) => setRow("includes", i, "hex", e.target.value)}
+            />
+            <button type="button" onClick={() => removeRow("includes", i)}>Remove</button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => addRow("includes", { name: "", note: "", hex: "#c8102e" })}
+        >
+          + Add item
+        </button>
+      </section>
 
       <section className="pfm-card">
         <label>

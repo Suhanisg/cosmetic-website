@@ -28,6 +28,8 @@ const shadeSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     note: String,
     hex: String,
+     hex2: { type: String, default: "" },
+     title: { type: String, default: "" },
     subtitle: String,
     images: [String],
     imageAdjust: [adjustSchema],

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useWishlist } from "../context/WishlistContext";
+import { swatch } from "../utils/swatch";
 import { useToast } from "../context/ToastContext";
 import {
   Heart,
@@ -158,7 +159,7 @@ function ProductInfo({
         </div>
 
         <div className="pinfo-top">
-          <h1 className="pinfo-name">{product.name}</h1>
+         <h1 className="pinfo-name">{shade?.title || product.name}</h1>
           <div className="pinfo-top-actions">
             <button
               className={`pinfo-round ${wished ? "pinfo-round--on" : ""}`}
@@ -228,7 +229,7 @@ function ProductInfo({
       </div>
 
       {/* ===== CARD 2: what's in this pack (agar product me ho) ===== */}
-      {product.includes && (
+   {product.includes?.length > 0 && (
         <div className="pinfo-card">
           <p className="pinfo-label">What's in this pack</p>
           <ul className="pinfo-inbox">
@@ -264,7 +265,7 @@ function ProductInfo({
                   className={`pinfo-shade ${
                     shade.id === s.id ? "pinfo-shade--selected" : ""
                   }`}
-                  style={{ "--swatch": s.hex }}
+                  style={{ "--swatch": swatch(s) }}
                   onClick={() => onShadeChange(s.id)}
                 >
                   <span className="pinfo-shade-ring">
