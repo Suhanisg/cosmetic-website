@@ -17,9 +17,9 @@ import { getProduct } from "../data/store";
 import "./Landing.css";
 
 function makeSlides(product, shade) {
-  const imgs = shade ? shade.images : product.images;
+  const imgs = (shade ? shade.images : product.images) || [];
   const filter = (shade ? shade.filter : product.filter) || "none";
-  const slides = imgs.slice(0, 4).map((src) => [{ src, filter }]);
+  const slides = imgs.map((src) => [{ src, filter }]);
   if (product.pack) {
     slides[0] = product.pack.map((p) => ({ src: p.src, filter: p.filter }));
   }

@@ -1,7 +1,19 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Play,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { isVideo, playUrl, posterOf } from "../utils/media";
 import "./Gallery.css";
 
 const ZOOM = 2.4;
+const VISIBLE = 4;
+const ARROW_SIZE = 22;
 
 const place = (im) => {
   const p = im.pos || {};
@@ -10,9 +22,26 @@ const place = (im) => {
   return { x, y };
 };
 
-function Pic({ slide, alt, imgRef }) {
+function Pic({ slide, alt, imgRef, player }) {
   if (slide.length === 1) {
     const im = slide[0];
+    if (isVideo(im.src)) {
+      return player ? (
+        <video
+          key={im.src}
+          className="gal-img gal-video"
+          src={playUrl(im.src)}
+          poster={posterOf(im.src)}
+          controls
+          playsInline
+        />
+      ) : (
+        <span className="gal-thumb-video">
+          <img className="gal-img" src={posterOf(im.src)} alt={alt} />
+          <Play size={18} />
+        </span>
+      );
+    }
     const { x, y } = place(im);
     return (
       <img
@@ -37,14 +66,115 @@ function Pic({ slide, alt, imgRef }) {
   );
 }
 
+function Thumbs({ slides, active, onPick }) {
+  const listRef = useRef(null);
+  const [mode, setMode] = useState(null);
+  const [height, setHeight] = useState(null);
+  const [atEnd, setAtEnd] = useState(false);
+  const row = mode === "row";
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const measure = () => {
+      const items = list.querySelectorAll(".gal-thumb");
+      if (items.length <= VISIBLE) {
+        setMode(null);
+        return setHeight(null);
+      }
+      if (list.offsetWidth > list.parentElement.clientWidth * 0.6) {
+        setMode("row");
+        return setHeight(null);
+      }
+      const visible = items[VISIBLE].offsetTop - items[0].offsetTop;
+      const top = parseFloat(getComputedStyle(list).paddingTop);
+      setMode("column");
+      setHeight(visible + ARROW_SIZE + top);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    observer.observe(list.parentElement);
+    const first = list.querySelector(".gal-thumb");
+    if (first) observer.observe(first);
+    return () => observer.disconnect();
+  }, [slides.length, mode]);
+
+  const getStep = () => {
+    const items = listRef.current.querySelectorAll(".gal-thumb");
+    return row
+      ? items[1].offsetLeft - items[0].offsetLeft
+      : items[1].offsetTop - items[0].offsetTop;
+  };
+
+  const scrollToPosition = (value) =>
+    listRef.current.scrollTo({ [row ? "left" : "top"]: value, behavior: "smooth" });
+
+  const getPosition = () => (row ? listRef.current.scrollLeft : listRef.current.scrollTop);
+
+  const onScroll = () => {
+    const list = listRef.current;
+    const end = row
+      ? list.scrollLeft + list.clientWidth >= list.scrollWidth - 4
+      : list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
+    setAtEnd(end);
+  };
+
+  const move = () => scrollToPosition(atEnd ? 0 : getPosition() + getStep());
+
+  const pick = (i) => {
+    onPick(i);
+    if (!mode) return;
+    const step = getStep();
+    const slot = i - Math.round(getPosition() / step);
+    if (slot >= VISIBLE - 1) scrollToPosition((i - VISIBLE + 2) * step);
+    else if (slot <= 0) scrollToPosition((i - 1) * step);
+  };
+
+  const Back = row ? ChevronLeft : ChevronUp;
+  const Next = row ? ChevronRight : ChevronDown;
+
+  return (
+    <div
+      className={`gal-thumbs ${mode ? "gal-thumbs--scroll" : ""} ${row ? "gal-thumbs--row" : ""}`}
+      ref={listRef}
+      onScroll={onScroll}
+      style={height ? { maxHeight: height } : undefined}
+    >
+      {slides.map((slide, i) => (
+        <button
+          key={i}
+          type="button"
+          className={`gal-thumb ${active === i ? "gal-thumb--active" : ""}`}
+          onClick={() => pick(i)}
+          aria-label={`Photo ${i + 1}`}
+        >
+          <Pic slide={slide} alt="" />
+        </button>
+      ))}
+      {mode && (
+        <button
+          type="button"
+          className="gal-more"
+          onClick={move}
+          aria-label={atEnd ? "Back to first photo" : "More photos"}
+        >
+          {atEnd ? <Back size={18} /> : <Next size={18} />}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Gallery({ slides, alt, stickerAt = 0 }) {
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(null);
+  const [zoomOn, setZoomOn] = useState(false);
   const wrapRef = useRef(null);
   const heroRef = useRef(null);
   const imgRef = useRef(null);
 
   const current = slides[active] || slides[0];
+  const videoActive = current?.length === 1 && isVideo(current[0].src);
 
   const canZoom = () =>
     window.matchMedia("(hover: hover) and (min-width: 1024px)").matches;
@@ -104,7 +234,7 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
   const onMove = (e) => {
     const slide = slides[active];
     const img = imgRef.current;
-    if (!canZoom()) return;
+    if (!zoomOn || videoActive || !canZoom()) return;
     if (slide.length !== 1) return zoomPair(e);
     if (!img || !img.naturalWidth) return;
 
@@ -160,18 +290,40 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
   return (
     <section className={`gal-wrap ${zoom ? "gal-wrap--zoom" : ""}`} ref={wrapRef}>
       <div
-        className="gal-hero"
+        className={`gal-hero ${zoomOn ? "gal-hero--zoom" : ""}`}
         ref={heroRef}
         onMouseMove={onMove}
-        onMouseLeave={() => setZoom(null)}
+        onMouseLeave={() => {
+          setZoom(null);
+          setZoomOn(false);
+        }}
       >
-        <Pic slide={current} alt={alt} imgRef={imgRef} />
+        <Pic slide={current} alt={alt} imgRef={imgRef} player />
         {stickerAt !== null && active === stickerAt && (
           <div className="gal-sticker">
             100%
             <br />
             NATURAL
           </div>
+        )}
+        {!videoActive && (
+          <button
+            type="button"
+            className={`gal-zoom-btn ${zoomOn ? "gal-zoom-btn--on" : ""}`}
+            onClick={() => {
+              setZoomOn(!zoomOn);
+              setZoom(null);
+            }}
+            onMouseMove={(e) => {
+              e.stopPropagation();
+              setZoom(null);
+            }}
+            aria-label={zoomOn ? "Turn zoom off" : "Turn zoom on"}
+            aria-pressed={zoomOn}
+            title={zoomOn ? "Turn zoom off" : "Zoom"}
+          >
+            {zoomOn ? <ZoomOut size={18} /> : <ZoomIn size={18} />}
+          </button>
         )}
         {zoom && (
           <span
@@ -201,21 +353,15 @@ function Gallery({ slides, alt, stickerAt = 0 }) {
         </div>
       )}
 
-      <div className="gal-thumbs">
-        {slides.map((slide, i) => (
-          <button
-            key={i}
-            className={`gal-thumb ${active === i ? "gal-thumb--active" : ""}`}
-            onClick={() => {
-              setActive(i);
-              setZoom(null);
-            }}
-            aria-label={`Photo ${i + 1}`}
-          >
-            <Pic slide={slide} alt="" />
-          </button>
-        ))}
-      </div>
+      <Thumbs
+        slides={slides}
+        active={active}
+        onPick={(i) => {
+          setActive(i);
+          setZoom(null);
+          setZoomOn(false);
+        }}
+      />
     </section>
   );
 }

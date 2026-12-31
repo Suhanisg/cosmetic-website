@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { X } from "lucide-react";
+import { Play, X } from "lucide-react";
+import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { removeBackground } from "@imgly/background-removal";
 import { api } from "../api";
 import "./ProductForm.css";
 import { swatch } from "../../utils/swatch";
+import { isVideo, playUrl, posterOf } from "../../utils/media";
 
 const EMPTY = {
   name: "", slug: "", category: "", tag: "", badge: "", subtitle: "",
@@ -93,11 +97,83 @@ function PackItems({ items, onChange }) {
   );
 }
 
-function Photos({ images, adjust, onChange, onAdjust, onError }) {
+const stopDrag = (e) => e.stopPropagation();
+
+function MediaTile({ url, cover, selected, onSelect, onRemove }) {
+  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: url });
+  const video = isVideo(url);
+  const classes = [
+    "pfm-photo",
+    selected ? "pfm-photo--on" : "",
+    isDragging ? "pfm-photo--drag" : "",
+  ].join(" ");
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={classes}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      {...listeners}
+    >
+      <img
+        src={video ? posterOf(url) : url}
+        alt=""
+        draggable={false}
+        role="button"
+        tabIndex={0}
+        onClick={onSelect}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect();
+          }
+        }}
+      />
+      {video && (
+        <span className="pfm-play">
+          <Play size={16} />
+        </span>
+      )}
+      {cover && <span className="pfm-cover">Cover</span>}
+      <button
+        type="button"
+        aria-label="Remove"
+        onMouseDown={stopDrag}
+        onTouchStart={stopDrag}
+        onClick={onRemove}
+      >
+        <X size={12} />
+      </button>
+    </div>
+  );
+}
+
+function Photos({ images, adjust, onChange, onAdjust }) {
+  const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [picked, setPicked] = useState("");
   const [undo, setUndo] = useState(null);
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } })
+  );
+
+  const reorder = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+    onChange((current) =>
+      arrayMove(current, current.indexOf(active.id), current.indexOf(over.id))
+    );
+  };
+
+  const move = (url, step) =>
+    onChange((current) => {
+      const from = current.indexOf(url);
+      const to = from + step;
+      if (to < 0 || to >= current.length) return current;
+      return arrayMove(current, from, to);
+    });
 
   const upload = async (e) => {
     const files = [...e.target.files];
@@ -106,12 +182,12 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
     const body = new FormData();
     files.forEach((f) => body.append("images", f));
     setBusy(true);
-    onError("");
+    setProblem("");
     try {
       const { urls } = await api("/uploads", { method: "POST", body });
       onChange((current) => [...current, ...urls]);
     } catch (err) {
-      onError(err.message);
+      setProblem(err.message);
     } finally {
       setBusy(false);
     }
@@ -141,7 +217,7 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
 
   const removeBg = async (url) => {
     setRemoving(true);
-    onError("");
+    setProblem("");
     try {
       const source = await (await fetch(url)).blob();
       const cut = await removeBackground(source, { output: { format: "image/png" } });
@@ -151,7 +227,7 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
       swap(url, urls[0]);
       setUndo({ from: url, to: urls[0] });
     } catch (err) {
-      onError(err.message || "Could not remove the background");
+      setProblem(err.message || "Could not remove the background");
     } finally {
       setRemoving(false);
     }
@@ -167,31 +243,25 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
   return (
     <>
       <div className="pfm-photos">
-        {images.map((url) => (
-          <div key={url} className={`pfm-photo ${picked === url ? "pfm-photo--on" : ""}`}>
-            <img
-              src={url}
-              alt=""
-              role="button"
-              tabIndex={0}
-              onClick={() => setPicked((p) => (p === url ? "" : url))}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setPicked((p) => (p === url ? "" : url));
-                }
-              }}
-            />
-            <button type="button" aria-label="Remove photo" onClick={() => remove(url)}>
-              <X size={12} />
-            </button>
-          </div>
-        ))}
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
+          <SortableContext items={images} strategy={rectSortingStrategy}>
+            {images.map((url, i) => (
+              <MediaTile
+                key={url}
+                url={url}
+                cover={i === 0}
+                selected={picked === url}
+                onSelect={() => setPicked((p) => (p === url ? "" : url))}
+                onRemove={() => remove(url)}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
         <label className="pfm-upload">
-          {busy ? "Uploading..." : "+ Photos"}
+          {busy ? "Uploading..." : "+ Photo / Video"}
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
             multiple
             hidden
             disabled={busy}
@@ -200,53 +270,97 @@ function Photos({ images, adjust, onChange, onAdjust, onError }) {
         </label>
       </div>
 
-      {images.length > 0 && !cur && <p className="pfm-hint">Tap a photo to adjust it.</p>}
+      {problem && (
+        <p className="pfm-alert" role="alert">
+          {problem}
+        </p>
+      )}
+
+      {images.length > 0 && !cur && (
+        <p className="pfm-hint">
+          Drag to change the order (on phone, press and hold first). Tap to adjust. The first one
+          is the cover and must be a photo.
+        </p>
+      )}
 
       {cur && (
         <div className="pfm-adj">
-          <div className="pfm-adj-preview">
-            <img
-              src={cur.src}
-              alt=""
-              style={{ objectFit: "contain", objectPosition: `${cur.x}% ${cur.y}%` }}
+          {isVideo(cur.src) ? (
+            <video
+              className="pfm-adj-video"
+              src={playUrl(cur.src)}
+              poster={posterOf(cur.src)}
+              controls
+              playsInline
             />
-          </div>
+          ) : (
+            <div className="pfm-adj-preview">
+              <img
+                src={cur.src}
+                alt=""
+                style={{ objectFit: "contain", objectPosition: `${cur.x}% ${cur.y}%` }}
+              />
+            </div>
+          )}
           <div className="pfm-adj-ctrl">
-            <p className="pfm-adj-title">Adjust photo</p>
+            <p className="pfm-adj-title">{isVideo(cur.src) ? "Video" : "Adjust photo"}</p>
 
             <div className="pfm-seg">
-              <button type="button" disabled={removing} onClick={() => removeBg(cur.src)}>
-                {removing ? "Removing background..." : "Remove background"}
+              <button
+                type="button"
+                disabled={images.indexOf(cur.src) === 0}
+                onClick={() => move(cur.src, -1)}
+              >
+                Move earlier
               </button>
-              {undo && undo.to === cur.src && !removing && (
-                <button type="button" onClick={undoRemove}>Undo</button>
-              )}
+              <button
+                type="button"
+                disabled={images.indexOf(cur.src) === images.length - 1}
+                onClick={() => move(cur.src, 1)}
+              >
+                Move later
+              </button>
             </div>
-            {removing && (
-              <p className="pfm-hint">First time can take a minute. Please keep this page open.</p>
-            )}
 
-            <label>
-              Left - Right
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={cur.x}
-                onChange={(e) => patch(cur.src, { x: Number(e.target.value) })}
-              />
-            </label>
-            <label>
-              Up - Down
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={cur.y}
-                onChange={(e) => patch(cur.src, { y: Number(e.target.value) })}
-              />
-            </label>
-            <button type="button" onClick={() => reset(cur.src)}>Reset</button>
+            {!isVideo(cur.src) && (
+              <>
+                <div className="pfm-seg">
+                  <button type="button" disabled={removing} onClick={() => removeBg(cur.src)}>
+                    {removing ? "Removing background..." : "Remove background"}
+                  </button>
+                  {undo && undo.to === cur.src && !removing && (
+                    <button type="button" onClick={undoRemove}>Undo</button>
+                  )}
+                </div>
+                {removing && (
+                  <p className="pfm-hint">
+                    First time can take a minute. Please keep this page open.
+                  </p>
+                )}
+
+                <label>
+                  Left - Right
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={cur.x}
+                    onChange={(e) => patch(cur.src, { x: Number(e.target.value) })}
+                  />
+                </label>
+                <label>
+                  Up - Down
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={cur.y}
+                    onChange={(e) => patch(cur.src, { y: Number(e.target.value) })}
+                  />
+                </label>
+                <button type="button" onClick={() => reset(cur.src)}>Reset</button>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -481,6 +595,13 @@ export default function ProductForm() {
       const badSize = multi && (s.sizes || []).some((z) => !z.label || z.price === "" || z.mrp === "");
       if (badSize) return fail(i, `Please complete the sizes for ${s.name}.`);
     }
+    const videoCover = form.shades.findIndex((s) => isVideo(s.images?.[0]));
+    if (videoCover >= 0) {
+      return fail(videoCover, "The first item must be a photo. Please drag a photo to the start.");
+    }
+    if (isVideo(form.images[0])) {
+      return setError("The first item must be a photo. Please drag a photo to the start.");
+    }
     setSaving(true);
     setError("");
 
@@ -537,7 +658,6 @@ export default function ProductForm() {
         adjust={shade.imageAdjust || []}
         onChange={(fn) => setShade(active, "images", (list) => fn(list || []))}
         onAdjust={(fn) => setShade(active, "imageAdjust", (list) => fn(list || []))}
-        onError={setError}
       />
     </>
   );
@@ -659,7 +779,6 @@ export default function ProductForm() {
                   adjust={form.imageAdjust || []}
                   onChange={(fn) => set("images", fn)}
                   onAdjust={(fn) => set("imageAdjust", (list) => fn(list || []))}
-                  onError={setError}
                 />
               </>
             )}

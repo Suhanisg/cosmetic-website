@@ -189,7 +189,6 @@
   overflow: hidden;
   border-radius: 12px;
   border: 1px solid #eee0d8;
-  /* checker: jahan photo transparent hai (bg hata hua) wahan dikhega */
   background-color: #fff;
   background-image:
     linear-gradient(45deg, #efe6e0 25%, transparent 25%, transparent 75%, #efe6e0 75%),
@@ -268,4 +267,75 @@
   flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid #e3d3cb;
+}
+
+.pfm-page .pfm-photos > .pfm-photo {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+.pfm-photo img {
+  display: block;
+  -webkit-user-drag: none;
+}
+
+.pfm-page .pfm-photos > .pfm-photo--drag {
+  z-index: 5;
+  opacity: 0.85;
+  cursor: grabbing;
+}
+
+.pfm-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pfm-cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #6e2331;
+  color: #fff;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.pfm-adj-video {
+  width: 150px;
+  max-height: 260px;
+  border-radius: 12px;
+  background: #000;
+}
+
+@media (max-width: 600px) {
+  .pfm-adj-video {
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+}
+
+.pfm-alert {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f0c4c0;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #b3261e;
+  font-size: 14px;
 }
